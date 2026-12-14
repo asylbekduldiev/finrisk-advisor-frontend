@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 440" width="1120" height="440" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a"/>
+    </marker>
+    <marker id="arrPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="440" fill="#f8fafc" rx="14"/>
+  <text x="560" y="36" text-anchor="middle" font-size="19" font-weight="700" fill="#0f172a">Unidirectional Async Lifecycle &amp; Cross-Feature Risk Reactivity</text>
+  <text x="560" y="56" text-anchor="middle" font-size="12" fill="#64748b">How Allocating $5,000 in features/recommendations Updates Portfolio Risk Analytics and Risk Alerts with Zero Cross-Feature Imports</text>
+
+  <!-- Step 1 -->
+  <rect x="36" y="88" width="194" height="96" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="133" y="112" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2563eb">1. PRESENTER UI</text>
+  <text x="133" y="132" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">RecommendationFeedView</text>
+  <text x="133" y="150" text-anchor="middle" font-size="10.5" fill="#475569">Investor clicks "+ $5k Portfolio"</text>
+  <text x="133" y="166" text-anchor="middle" font-size="10.5" fill="#64748b">Invokes onAllocateAsset()</text>
+
+  <line x1="230" y1="136" x2="264" y2="136" stroke="#2563eb" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Step 2 -->
+  <rect x="270" y="88" width="206" height="96" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="373" y="112" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e40af">2. SMART CONTAINER &amp; THUNK</text>
+  <text x="373" y="132" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">RecommendationsContainer</text>
+  <text x="373" y="150" text-anchor="middle" font-size="10.5" fill="#475569">dispatch(recordInteractionAsync)</text>
+  <text x="373" y="166" text-anchor="middle" font-size="10.5" fill="#64748b">Sets interactionStatus = 'loading'</text>
+
+  <line x1="476" y1="136" x2="510" y2="136" stroke="#2563eb" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Step 3 -->
+  <rect x="516" y="88" width="222" height="96" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+  <text x="627" y="112" text-anchor="middle" font-size="11.5" font-weight="700" fill="#166534">3. FASTAPI DATA TRANSPORT</text>
+  <text x="627" y="132" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">POST /api/v1/interactions</text>
+  <text x="627" y="150" text-anchor="middle" font-size="10.5" fill="#475569">JWT Bearer + AbortSignal + Fallback</text>
+  <text x="627" y="166" text-anchor="middle" font-size="10.5" fill="#dc2626">On 503: rejected → ErrorBanner + Retry</text>
+
+  <line x1="738" y1="136" x2="772" y2="136" stroke="#16a34a" stroke-width="2" marker-end="url(#arrGreen)"/>
+
+  <!-- Step 4 -->
+  <rect x="778" y="88" width="306" height="96" rx="10" fill="#fefce8" stroke="#fde047" stroke-width="1.5"/>
+  <text x="931" y="112" text-anchor="middle" font-size="11.5" font-weight="700" fill="#854d0e">4. IMMUTABLE STATE + DOMAIN EVENT</text>
+  <text x="931" y="132" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">recommendationsSlice + domainEvents</text>
+  <text x="931" y="150" text-anchor="middle" font-size="10.5" fill="#475569">1) Updates MongoDB &amp; CF Matrix on server</text>
+  <text x="931" y="166" text-anchor="middle" font-size="10.5" fill="#7c3aed" font-weight="600">2) Dispatches domain/interactionRecorded</text>
+
+  <!-- Event Fan-out -->
+  <path d="M 931 184 L 931 226 L 340 226 L 340 264" fill="none" stroke="#7c3aed" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arrPurple)"/>
+  <path d="M 931 184 L 931 226 L 780 226 L 780 264" fill="none" stroke="#7c3aed" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arrPurple)"/>
+  <rect x="406" y="210" width="308" height="28" rx="14" fill="#7c3aed"/>
+  <text x="560" y="228" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">Shared Action: domain/interactionRecorded</text>
+
+  <!-- Subscriber 1: Analytics -->
+  <rect x="110" y="270" width="430" height="132" rx="10" fill="#ffffff" stroke="#6366f1" stroke-width="1.8"/>
+  <text x="325" y="295" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4338ca">Subscriber A: features/analytics (analyticsSlice)</text>
+  <text x="325" y="317" text-anchor="middle" font-size="11" fill="#334155">extraReducers.addCase(domainEvents.interactionRecorded)</text>
+  <text x="325" y="338" text-anchor="middle" font-size="11" fill="#475569">• Recalculates weighted portfolioRiskScore &amp; liquidity</text>
+  <text x="325" y="357" text-anchor="middle" font-size="11" fill="#475569">• Increments CF matrix cells &amp; recomputes sector donut</text>
+  <text x="325" y="382" text-anchor="middle" font-size="11" font-weight="600" fill="#16a34a">→ RiskKpiGridView &amp; SVG Risk Charts update live</text>
+
+  <!-- Subscriber 2: Notifications -->
+  <rect x="580" y="270" width="430" height="132" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+  <text x="795" y="295" text-anchor="middle" font-size="12.5" font-weight="700" fill="#7c3aed">Subscriber B: features/notifications (notificationsSlice)</text>
+  <text x="795" y="317" text-anchor="middle" font-size="11" fill="#334155">extraReducers.addCase(domainEvents.interactionRecorded)</text>
+  <text x="795" y="338" text-anchor="middle" font-size="11" fill="#475569">• Prepends portfolio allocation / rating alert item</text>
+  <text x="795" y="357" text-anchor="middle" font-size="11" fill="#475569">• Updates selectUnreadNotificationsCount selector</text>
+  <text x="795" y="382" text-anchor="middle" font-size="11" font-weight="600" fill="#16a34a">→ AppShell sidebar badge &amp; Audit Feed update live</text>
+</svg>
