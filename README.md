@@ -68,12 +68,13 @@ npm run build        # Strict TypeScript (tsc -b) + Vite production bundle
 
 ---
 
-## Azure Cloud Deployment (Azure for Students + Vite)
+## Azure Cloud Deployment (Live on Azure Container Apps · `germanywestcentral`)
 
+- **Live Frontend (Vite React SPA):** `https://finrisk-web.jollyground-180e3e9f.germanywestcentral.azurecontainerapps.io`
+- **Live Backend (FastAPI + CF Engine):** `https://finrisk-api.jollyground-180e3e9f.germanywestcentral.azurecontainerapps.io`
+- **Live OpenAPI Swagger Docs:** `https://finrisk-api.jollyground-180e3e9f.germanywestcentral.azurecontainerapps.io/docs`
 - **CI Pipeline:** [.github/workflows/ci-cd.yml](./.github/workflows/ci-cd.yml) runs `check:deps`, `lint`, and `build` on every push/PR.
-- **Full Azure Provisioning Script:** [deploy/azure-deploy.sh](./deploy/azure-deploy.sh) deploys:
-  1. **FinRisk FastAPI Backend + MongoDB** to **Azure Container Apps**
-  2. **FinRisk Vite React SPA** to **Azure Static Web Apps** (configured with `VITE_API_BASE_URL` and `public/staticwebapp.config.json`)
+- **Containerization & Provisioning:** [Dockerfile](./Dockerfile), [deploy/nginx.conf](./deploy/nginx.conf), and [deploy/azure-deploy.sh](./deploy/azure-deploy.sh)
 
 ---
 
