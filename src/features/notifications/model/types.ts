@@ -4,7 +4,7 @@ export interface NotificationItem {
   id: string;
   title: string;
   body: string;
-  sourceFeature: 'recommendations' | 'analytics' | 'auth' | 'system';
+  sourceFeature: 'recommendations' | 'projects' | 'analytics' | 'auth' | 'system';
   severity: AlertSeverity;
   read: boolean;
   createdAt: string;

@@ -37,6 +37,8 @@ export type {
   InteractionRecordedEvent,
   RiskProfileUpdatedEvent,
   CacheRebuiltEvent,
+  WorkflowTaskCreatedEvent,
+  WorkflowTaskStatusChangedEvent,
 } from './events/domainEvents';
 
 export {

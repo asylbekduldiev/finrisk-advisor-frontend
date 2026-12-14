@@ -194,6 +194,12 @@ const analyticsSlice = createSlice({
           action.payload.investmentBudget - state.portfolio.totalInvestedUsd,
         );
         state.liveEventsApplied += 1;
+      })
+      .addCase(domainEvents.workflowTaskCreated, (state) => {
+        state.liveEventsApplied += 1;
+      })
+      .addCase(domainEvents.workflowTaskStatusChanged, (state) => {
+        state.liveEventsApplied += 1;
       });
   },
 });

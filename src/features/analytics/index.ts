@@ -1,4 +1,5 @@
 export { AnalyticsDashboardContainer } from './components/AnalyticsDashboardContainer';
+export { DataVizStudioContainer } from './components/DataVizStudioContainer';
 export {
   analyticsReducer,
   fetchAnalyticsWorkspace,

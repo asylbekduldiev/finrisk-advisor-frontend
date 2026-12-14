@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
 import {
+  Activity,
   BarChart3,
   Bell,
+  FolderKanban,
+  LogOut,
   Moon,
   ShieldCheck,
   Sparkles,
@@ -12,6 +15,7 @@ import {
 } from 'lucide-react';
 import {
   AnalyticsDashboardContainer,
+  DataVizStudioContainer,
   fetchAnalyticsWorkspace,
 } from '@features/analytics';
 import { AuthContainer, useAuth } from '@features/auth';
@@ -20,6 +24,11 @@ import {
   fetchNotifications,
   selectUnreadNotificationsCount,
 } from '@features/notifications';
+import {
+  ProjectsContainer,
+  fetchProjectsWorkspace,
+  selectWorkflowSummary,
+} from '@features/projects';
 import {
   RecommendationsContainer,
   selectRecommendationsCount,
@@ -38,24 +47,38 @@ import {
 } from '@shared';
 import { useAppDispatch, useAppSelector } from './store/hooks';
 
-type ActiveModule = 'analytics' | 'recommendations' | 'notifications' | 'auth';
+type ActiveModule =
+  | 'analytics'
+  | 'recommendations'
+  | 'projects'
+  | 'dataviz'
+  | 'notifications'
+  | 'auth';
 
 const MODULE_META: Record<ActiveModule, { label: string; subtitle: string }> = {
   analytics: {
-    label: 'Portfolio Risk Analytics',
-    subtitle: 'Neural Ensemble Risk Ceiling (LSTM+FinBERT+XGBoost) & CF Matrix Telemetry',
+    label: 'Dashboard & Analytics',
+    subtitle: 'Executive Risk KPIs · Neural Ensemble Telemetry & CF Matrix Health',
   },
   recommendations: {
-    label: 'Risk-Aware Recommendations',
-    subtitle: 'Hybrid Risk-Bounded Recommender · IBCF · UBCF · Explainable AI',
+    label: 'Risk-Aware Recommender',
+    subtitle: 'Hybrid Risk-Bounded Engine (LSTM+FinBERT+XGBoost) · IBCF · UBCF',
+  },
+  projects: {
+    label: 'Projects & Task Management',
+    subtitle: 'Investment Due-Diligence & Fiduciary Rebalancing Kanban Workflow',
+  },
+  dataviz: {
+    label: 'Data Visualization Studio',
+    subtitle: 'Interactive Efficient Frontier Scatter · Risk Ceiling Bars · Sector Donut',
   },
   notifications: {
-    label: 'Risk Alerts & Settings',
-    subtitle: 'Decoupled extraReducers Event Feed · Split Context Appearance & API Sim',
+    label: 'Notifications & Settings',
+    subtitle: 'Decoupled extraReducers Audit Feed · Split Context Theme & API Sim',
   },
   auth: {
-    label: 'Investor Auth & Risk Profile',
-    subtitle: 'FastAPI JWT Session · Fiduciary Risk Ceiling Calibration',
+    label: 'Auth & Investor Profile',
+    subtitle: 'FastAPI JWT Session · Fiduciary Risk Tolerance Calibration',
   },
 };
 
@@ -65,7 +88,8 @@ export function AppShell() {
 
   const unreadCount = useAppSelector(selectUnreadNotificationsCount);
   const recommendationsCount = useAppSelector(selectRecommendationsCount);
-  const { user } = useAuth();
+  const workflowSummary = useAppSelector(selectWorkflowSummary);
+  const { user, logout } = useAuth();
   const { theme } = useThemeState();
   const { toggleTheme } = useThemeActions();
   const { networkMode, changeNetworkMode } = useNetworkMode();
@@ -84,27 +108,49 @@ export function AppShell() {
     const p2 = dispatch(
       fetchAnalyticsWorkspace({ riskTolerance, investmentBudget }),
     );
+    const p3 = dispatch(fetchProjectsWorkspace());
     return () => {
       p1.abort();
       p2.abort();
+      p3.abort();
     };
   }, [dispatch, riskTolerance, investmentBudget]);
 
-  const navItems: {
+  const primaryNav: {
     id: ActiveModule;
     label: string;
     icon: typeof BarChart3;
     badge?: string | number;
     badgeTone?: 'info' | 'success' | 'neutral';
   }[] = [
-    { id: 'analytics', label: 'Risk Analytics', icon: BarChart3 },
+    { id: 'analytics', label: 'Dashboard', icon: BarChart3 },
     {
       id: 'recommendations',
-      label: 'Recommendations',
+      label: 'Recommender',
       icon: Sparkles,
       badge: recommendationsCount > 0 ? recommendationsCount : undefined,
       badgeTone: 'neutral',
     },
+    {
+      id: 'projects',
+      label: 'Projects & Tasks',
+      icon: FolderKanban,
+      badge:
+        workflowSummary.total > 0
+          ? `${workflowSummary.done}/${workflowSummary.total}`
+          : undefined,
+      badgeTone: 'success',
+    },
+    { id: 'dataviz', label: 'Visualizations', icon: Activity },
+  ];
+
+  const workspaceNav: {
+    id: ActiveModule;
+    label: string;
+    icon: typeof BarChart3;
+    badge?: string | number;
+    badgeTone?: 'info' | 'success' | 'neutral';
+  }[] = [
     {
       id: 'notifications',
       label: 'Alerts & Settings',
@@ -112,10 +158,11 @@ export function AppShell() {
       badge: unreadCount > 0 ? unreadCount : undefined,
       badgeTone: 'info',
     },
-    { id: 'auth', label: 'Investor Profile', icon: UserCircle2 },
+    { id: 'auth', label: 'Auth & Profile', icon: UserCircle2 },
   ];
 
   const activeMeta = MODULE_META[activeModule];
+  const ceiling = RISK_CEILINGS[riskTolerance];
 
   return (
     <div className="app-shell">
@@ -126,56 +173,96 @@ export function AppShell() {
           </div>
           <div>
             <div className="brand-title">FinRisk Advisor</div>
-            <div className="brand-subtitle">Modular SPA · AITU Thesis</div>
+            <div className="brand-subtitle">Modular SPA · v2.0</div>
           </div>
         </div>
 
-        <nav className="nav-list" aria-label="Primary Workspace Modules">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                className={`nav-item ${activeModule === item.id ? 'active' : ''}`}
-                onClick={() => setActiveModule(item.id)}
-              >
-                <span className="nav-item-left">
-                  <Icon size={17} />
-                  <span>{item.label}</span>
-                </span>
-                {item.badge !== undefined && (
-                  <Badge tone={item.badgeTone ?? 'neutral'}>{item.badge}</Badge>
-                )}
-              </button>
-            );
-          })}
-        </nav>
+        <div>
+          <div className="nav-section-label">Analytics &amp; Delivery</div>
+          <nav className="nav-list" aria-label="Core Modules">
+            {primaryNav.map((item) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`nav-item ${activeModule === item.id ? 'active' : ''}`}
+                  onClick={() => setActiveModule(item.id)}
+                >
+                  <span className="nav-item-left">
+                    <Icon size={16} />
+                    <span>{item.label}</span>
+                  </span>
+                  {item.badge !== undefined && (
+                    <Badge tone={item.badgeTone ?? 'neutral'}>
+                      {item.badge}
+                    </Badge>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+
+        <div>
+          <div className="nav-section-label">Account &amp; System</div>
+          <nav className="nav-list" aria-label="Account Modules">
+            {workspaceNav.map((item) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`nav-item ${activeModule === item.id ? 'active' : ''}`}
+                  onClick={() => setActiveModule(item.id)}
+                >
+                  <span className="nav-item-left">
+                    <Icon size={16} />
+                    <span>{item.label}</span>
+                  </span>
+                  {item.badge !== undefined && (
+                    <Badge tone={item.badgeTone ?? 'neutral'}>
+                      {item.badge}
+                    </Badge>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
 
         <div className="sidebar-footer">
-          <div className="row-between">
-            <span className="muted" style={{ fontSize: 12 }}>
-              Risk Ceiling
-            </span>
-            <Badge
-              tone={
-                riskTolerance === 'conservative'
-                  ? 'success'
-                  : riskTolerance === 'moderate'
-                    ? 'warning'
-                    : 'danger'
-              }
-            >
-              ≤ {RISK_CEILINGS[riskTolerance].toFixed(2)}
-            </Badge>
+          <div className="stack-sm" style={{ gap: 6 }}>
+            <div className="row-between">
+              <span className="muted" style={{ fontSize: 11.5 }}>
+                Fiduciary Ceiling
+              </span>
+              <Badge
+                tone={
+                  riskTolerance === 'conservative'
+                    ? 'success'
+                    : riskTolerance === 'moderate'
+                      ? 'warning'
+                      : 'danger'
+                }
+              >
+                R_pred ≤ {ceiling.toFixed(2)}
+              </Badge>
+            </div>
+            <div className="risk-meter-track">
+              <div
+                className="risk-meter-thumb"
+                style={{ left: `${Math.min(96, Math.max(4, ceiling * 100))}%` }}
+              />
+            </div>
           </div>
 
           <div className="row-between">
-            <span className="muted" style={{ fontSize: 12 }}>
-              Network
+            <span className="muted" style={{ fontSize: 11.5 }}>
+              Connection
             </span>
             <Badge tone={isOnline ? 'success' : 'danger'}>
-              {isOnline ? <Wifi size={12} /> : <WifiOff size={12} />}
+              {isOnline ? <Wifi size={11} /> : <WifiOff size={11} />}
               {isOnline ? 'Online' : 'Offline'}
             </Badge>
           </div>
@@ -184,19 +271,20 @@ export function AppShell() {
             type="button"
             className="nav-item"
             style={{
-              padding: '8px 10px',
+              padding: '9px 10px',
               background: 'var(--bg-surface-subtle)',
+              borderColor: 'var(--border-subtle)',
             }}
             onClick={() => setActiveModule('auth')}
           >
             <span className="nav-item-left">
               <span
                 style={{
-                  width: 28,
-                  height: 28,
+                  width: 30,
+                  height: 30,
                   borderRadius: '50%',
-                  background: 'var(--accent-soft)',
-                  color: 'var(--accent-text)',
+                  background: 'var(--accent-gradient)',
+                  color: '#ffffff',
                   display: 'grid',
                   placeItems: 'center',
                   fontSize: 11,
@@ -208,15 +296,18 @@ export function AppShell() {
               <span>
                 <div
                   style={{
-                    fontSize: 12,
+                    fontSize: 12.5,
                     fontWeight: 600,
                     color: 'var(--text-primary)',
                   }}
                 >
-                  {user ? user.fullName : 'Signed Out'}
+                  {user?.fullName}
                 </div>
-                <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-                  {user ? formatCurrency(user.investmentBudget) : 'Sign in'}
+                <div
+                  className="tabular"
+                  style={{ fontSize: 11, color: 'var(--text-muted)' }}
+                >
+                  {user ? formatCurrency(user.investmentBudget) : ''}
                 </div>
               </span>
             </span>
@@ -227,7 +318,7 @@ export function AppShell() {
       <div className="app-main">
         <header className="app-header">
           <div>
-            <div style={{ fontWeight: 600, fontSize: 15 }}>
+            <div style={{ fontWeight: 700, fontSize: 15.5 }}>
               {activeMeta.label}
             </div>
             <div className="muted" style={{ fontSize: 12 }}>
@@ -243,7 +334,7 @@ export function AppShell() {
               <span>API Sim:</span>
               <select
                 className="select"
-                style={{ width: 'auto', padding: '5px 8px', fontSize: 12 }}
+                style={{ width: 'auto', padding: '5px 9px', fontSize: 12 }}
                 value={networkMode}
                 onChange={(e) =>
                   changeNetworkMode(e.target.value as NetworkMode)
@@ -262,8 +353,18 @@ export function AppShell() {
               onClick={toggleTheme}
               aria-label="Toggle color theme"
             >
-              {theme === 'light' ? <Moon size={14} /> : <Sun size={14} />}
-              {theme === 'light' ? 'Dark' : 'Light'}
+              {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
+              {theme === 'dark' ? 'Light' : 'Dark'}
+            </Button>
+
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={logout}
+              title="Sign Out to Auth Gate"
+            >
+              <LogOut size={14} />
+              Sign Out
             </Button>
           </div>
         </header>
@@ -279,6 +380,17 @@ export function AppShell() {
             <RecommendationsContainer
               riskTolerance={riskTolerance}
               preferredSectors={preferredSectors}
+            />
+          )}
+          {activeModule === 'projects' && (
+            <ProjectsContainer
+              currentUserName={user?.fullName ?? 'Duldiyev Assylbek'}
+            />
+          )}
+          {activeModule === 'dataviz' && (
+            <DataVizStudioContainer
+              riskTolerance={riskTolerance}
+              investmentBudget={investmentBudget}
             />
           )}
           {activeModule === 'notifications' && <NotificationsContainer />}

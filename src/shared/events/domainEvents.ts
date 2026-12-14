@@ -24,9 +24,26 @@ export interface CacheRebuiltEvent {
   cachedItemPairs: number;
 }
 
+export interface WorkflowTaskCreatedEvent {
+  taskId: string;
+  projectTitle: string;
+  title: string;
+  ticker: string;
+  priority: 'low' | 'medium' | 'high';
+  assignee: string;
+}
+
+export interface WorkflowTaskStatusChangedEvent {
+  taskId: string;
+  title: string;
+  ticker: string;
+  previousStatus: 'todo' | 'in_progress' | 'done';
+  nextStatus: 'todo' | 'in_progress' | 'done';
+}
+
 /**
- * Decoupled domain events allow independent vertical feature slices
- * to react via Redux Toolkit extraReducers without direct feature-to-feature imports.
+ * Decoupled domain events allow all 5 vertical feature slices to stay
+ * synchronized via Redux extraReducers with ZERO cross-feature imports.
  */
 export const domainEvents = {
   interactionRecorded: createAction<InteractionRecordedEvent>(
@@ -36,4 +53,10 @@ export const domainEvents = {
     'domain/riskProfileUpdated',
   ),
   cacheRebuilt: createAction<CacheRebuiltEvent>('domain/cacheRebuilt'),
+  workflowTaskCreated: createAction<WorkflowTaskCreatedEvent>(
+    'domain/workflowTaskCreated',
+  ),
+  workflowTaskStatusChanged: createAction<WorkflowTaskStatusChangedEvent>(
+    'domain/workflowTaskStatusChanged',
+  ),
 };

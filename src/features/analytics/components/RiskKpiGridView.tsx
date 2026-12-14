@@ -55,14 +55,17 @@ export function RiskKpiGridView({
   return (
     <div className="grid-kpi">
       {cards.map((item) => (
-        <Card key={item.label}>
+        <Card key={item.label} className="kpi-card">
           <div className="row-between" style={{ marginBottom: 10 }}>
-            <span className="muted" style={{ fontWeight: 500 }}>
+            <span className="muted" style={{ fontWeight: 500, fontSize: 12.5 }}>
               {item.label}
             </span>
             <Badge tone={item.tone}>{item.badge}</Badge>
           </div>
-          <div style={{ fontSize: 26, fontWeight: 700, letterSpacing: '-0.02em' }}>
+          <div
+            className="tabular"
+            style={{ fontSize: 27, fontWeight: 800, letterSpacing: '-0.025em' }}
+          >
             {item.value}
           </div>
           <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>

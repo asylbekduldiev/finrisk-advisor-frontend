@@ -19,7 +19,7 @@ FinRisk Advisor v2.0 replaces a legacy 1,868-line monolithic vanilla HTML dashbo
 - **Strict Unidirectional Layers:** `src/app/` → `src/features/<name>/index.ts` → `src/shared/`.
 - **Zero Cross-Feature Imports:** Independent vertical slices (`auth`, `recommendations`, `analytics`, `notifications`) never import each other directly.
 - **Decoupled Event-Driven Reactivity:** Allocating capital or rating an asset in `features/recommendations` dispatches typed actions from `src/shared/events/domainEvents.ts` consumed by `features/analytics` and `features/notifications` via Redux `extraReducers`.
-- **Automated Static Verification:** `npm run check:deps` verifies **0 circular dependencies, 0 layer violations, 0 cross-feature imports** across all 46 TypeScript modules.
+- **Automated Static Verification:** `npm run check:deps` verifies **0 circular dependencies, 0 layer violations, 0 cross-feature imports** across all 58 TypeScript modules.
 
 ![Unidirectional Async Risk Flow](./docs/diagrams/async-data-flow.png)
 
@@ -29,10 +29,11 @@ FinRisk Advisor v2.0 replaces a legacy 1,868-line monolithic vanilla HTML dashbo
 
 | Feature Slice | Responsibility | FastAPI Endpoints |
 | :--- | :--- | :--- |
-| `src/features/auth` | JWT authentication, seeded investor personas, fiduciary risk-ceiling calibration | `POST /auth/login`, `POST /auth/register`, `GET /auth/me`, `PUT /auth/me/risk-profile` |
-| `src/features/recommendations` | Hybrid / IBCF / UBCF recommendation switcher, 240 ms debounced search, XAI risk modal (`LSTM + FinBERT + XGBoost`), ratings & allocations | `GET /recommendations/{hybrid,collaborative/item-based,collaborative/user-based}`, `POST /interactions` |
-| `src/features/analytics` | Weighted portfolio risk KPIs, SVG Holdings Risk vs. Ceiling chart, Sector Allocation donut, CF matrix stats & cache rebuild | `GET /interactions/my-portfolio`, `GET /recommendations/matrix-stats`, `POST /recommendations/rebuild-cache` |
-| `src/features/notifications` | Cross-feature event audit feed, Light/Dark & Density settings (Split Context), runtime API Network Simulator | `GET /interactions/my-history` |
+| `src/features/auth` | Full-screen Sign In / Register Auth Gate + Investor Profile & fiduciary risk calibration | `POST /auth/login`, `POST /auth/register`, `GET /auth/me`, `PUT /auth/me/risk-profile` |
+| `src/features/recommendations` | Hybrid / IBCF / UBCF recommender, 240 ms debounced search, XAI modal (`LSTM + FinBERT + XGBoost`), ratings & allocations | `GET /recommendations/*`, `POST /interactions` |
+| `src/features/projects` | Investment Research Projects & Due-Diligence Kanban Board (Due Diligence → Review → Approved), task creation modal | Async workflow service + `domainEvents.workflowTask*` |
+| `src/features/analytics` | Executive Risk KPIs + Dedicated **Data Visualization Studio** (Interactive Efficient Frontier Scatter, Risk Bars, Sector Donut, CF stats) | `GET /interactions/my-portfolio`, `GET /recommendations/matrix-stats`, `POST /recommendations/rebuild-cache` |
+| `src/features/notifications` | Cross-feature `extraReducers` event feed (5 domain events), Dark/Light & Density Split Context, runtime API Simulator | `GET /interactions/my-history` |
 
 ---
 

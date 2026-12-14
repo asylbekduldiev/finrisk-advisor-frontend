@@ -130,6 +130,30 @@ const notificationsSlice = createSlice({
           read: false,
           createdAt: new Date().toISOString(),
         });
+      })
+      .addCase(domainEvents.workflowTaskCreated, (state, action) => {
+        if (!state.preferences.portfolioActionAlerts) return;
+        state.items.unshift({
+          id: `ntf-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+          title: `New Research Task (${action.payload.ticker})`,
+          body: `"${action.payload.title}" created in ${action.payload.projectTitle} (${action.payload.priority} priority).`,
+          sourceFeature: 'projects',
+          severity: action.payload.priority === 'high' ? 'warning' : 'info',
+          read: false,
+          createdAt: new Date().toISOString(),
+        });
+      })
+      .addCase(domainEvents.workflowTaskStatusChanged, (state, action) => {
+        if (!state.preferences.portfolioActionAlerts) return;
+        state.items.unshift({
+          id: `ntf-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+          title: `Workflow Updated (${action.payload.ticker})`,
+          body: `"${action.payload.title}" moved from ${action.payload.previousStatus.replace('_', ' ')} to ${action.payload.nextStatus.replace('_', ' ')}.`,
+          sourceFeature: 'projects',
+          severity: action.payload.nextStatus === 'done' ? 'success' : 'info',
+          read: false,
+          createdAt: new Date().toISOString(),
+        });
       });
   },
 });

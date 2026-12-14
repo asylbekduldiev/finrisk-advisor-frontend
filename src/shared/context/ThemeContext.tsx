@@ -29,7 +29,7 @@ const ThemeActionsContext = createContext<ThemeActions | null>(null);
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useLocalStorage<ThemeMode>(
     'finrisk.theme',
-    'light',
+    'dark',
   );
   const [density, setDensity] = useLocalStorage<DensityMode>(
     'finrisk.density',

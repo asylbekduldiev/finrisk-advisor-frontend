@@ -14,7 +14,7 @@ import {
   type AsyncStatus,
   type DataOrigin,
 } from '@shared';
-import { authApi, DEMO_INVESTORS } from '../api/authApi';
+import { authApi } from '../api/authApi';
 import type {
   InvestorProfile,
   LoginPayload,
@@ -24,6 +24,8 @@ import type {
 
 interface AuthContextValue {
   user: InvestorProfile | null;
+  isAuthenticated: boolean;
+  hydrating: boolean;
   origin: DataOrigin;
   status: AsyncStatus;
   error: string | null;
@@ -34,49 +36,48 @@ interface AuthContextValue {
   clearError: () => void;
 }
 
-const DEFAULT_INVESTOR =
-  DEMO_INVESTORS['duldiyev.assylbek@astanait.edu.kz'];
-
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  // Start unauthenticated on first visit so users experience the real Auth Gate.
   const [user, setUser] = useLocalStorage<InvestorProfile | null>(
-    'finrisk.auth.investor',
-    DEFAULT_INVESTOR,
+    'finrisk.auth.session_v2',
+    null,
   );
-  const [origin, setOrigin] = useState<DataOrigin>('fallback');
+  const [hydrating, setHydrating] = useState<boolean>(() => Boolean(getAuthToken()));
+  const [origin, setOrigin] = useState<DataOrigin>('live');
   const [status, setStatus] = useState<AsyncStatus>('idle');
   const [error, setError] = useState<string | null>(null);
 
-  // Silently authenticate default demo investor against live FastAPI backend if available
+  // Re-verify persisted JWT token against live FastAPI /auth/me on reload
   useEffect(() => {
+    const token = getAuthToken();
+    if (!token) {
+      setHydrating(false);
+      return undefined;
+    }
+    if (token.startsWith('demo-jwt-')) {
+      setOrigin('fallback');
+      setHydrating(false);
+      return undefined;
+    }
+
     const controller = new AbortController();
-    const bootstrap = async () => {
-      const existingToken = getAuthToken();
-      if (existingToken && !existingToken.startsWith('demo-jwt-')) {
-        try {
-          const res = await authApi.fetchMe(controller.signal);
-          setUser(res.user);
-          setOrigin(res.origin);
-          return;
-        } catch {
-          // Token expired or backend offline — fall through to silent demo login
+    const verifySession = async () => {
+      try {
+        const res = await authApi.fetchMe(controller.signal);
+        setUser(res.user);
+        setOrigin(res.origin);
+      } catch {
+        // Keep locally persisted profile if offline, or clear invalid 401 token
+        if (!user) {
+          setAuthToken(null);
         }
-      }
-      if (user?.email) {
-        try {
-          const res = await authApi.login(
-            { email: user.email, password: 'Password123!' },
-            controller.signal,
-          );
-          setUser(res.user);
-          setOrigin(res.origin);
-        } catch {
-          // Keep stored investor profile in fallback mode
-        }
+      } finally {
+        setHydrating(false);
       }
     };
-    void bootstrap();
+    void verifySession();
     return () => controller.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -92,7 +93,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setStatus('succeeded');
         return res.user;
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Login failed');
+        setError(err instanceof Error ? err.message : 'Authentication failed');
         setStatus('failed');
         return null;
       }
@@ -153,6 +154,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
+      isAuthenticated: Boolean(user),
+      hydrating,
       origin,
       status,
       error,
@@ -164,6 +167,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }),
     [
       user,
+      hydrating,
       origin,
       status,
       error,

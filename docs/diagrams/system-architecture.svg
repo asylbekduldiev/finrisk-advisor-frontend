@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 700" width="1120" height="700" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 710" width="1160" height="710" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
@@ -11,149 +11,161 @@
     </filter>
   </defs>
 
-  <rect width="1120" height="700" fill="#f8fafc" rx="14"/>
+  <rect width="1160" height="710" fill="#f8fafc" rx="14"/>
 
-  <text x="560" y="38" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">FinRisk Advisor — Modular Feature-Based Frontend Architecture</text>
-  <text x="560" y="59" text-anchor="middle" font-size="12.5" fill="#64748b">Unidirectional Dependency Flow: Composition Root (app/) → Encapsulated Feature Barrels (features/*) → Shared Core (shared/) → FastAPI + MongoDB</text>
+  <text x="580" y="36" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">FinRisk Advisor v2.0 — 5-Slice Feature-Based Modular Architecture</text>
+  <text x="580" y="57" text-anchor="middle" font-size="12.5" fill="#64748b">58 TypeScript Modules · 0 Circular Dependencies · 0 Cross-Feature Imports · Deployed on Azure Container Apps</text>
 
-  <!-- LAYER 1: APP COMPOSITION ROOT -->
+  <!-- LAYER 1 -->
   <g filter="url(#shadow)">
-    <rect x="36" y="78" width="1048" height="106" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+    <rect x="30" y="74" width="1100" height="106" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
   </g>
-  <text x="56" y="102" font-size="13" font-weight="700" fill="#1e3a8a">LAYER 1: APPLICATION COMPOSITION ROOT (src/app/)</text>
-  <text x="1064" y="102" text-anchor="end" font-size="11.5" font-weight="600" fill="#2563eb">Imports: @features/* (barrels only), @shared</text>
+  <text x="50" y="98" font-size="13" font-weight="700" fill="#1e3a8a">LAYER 1: APPLICATION COMPOSITION ROOT &amp; AUTH BOUNDARY (src/app/)</text>
+  <text x="1110" y="98" text-anchor="end" font-size="11.5" font-weight="600" fill="#2563eb">Imports: @features/* (barrels only), @shared</text>
 
-  <rect x="56" y="114" width="320" height="56" rx="8" fill="#ffffff" stroke="#bfdbfe"/>
-  <text x="216" y="136" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">App.tsx (Provider Hierarchy)</text>
-  <text x="216" y="155" text-anchor="middle" font-size="11" fill="#475569">ReduxProvider → Theme → Network → AuthProvider</text>
+  <rect x="50" y="110" width="336" height="56" rx="8" fill="#ffffff" stroke="#bfdbfe"/>
+  <text x="218" y="132" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">App.tsx (Provider Root + Auth Gate)</text>
+  <text x="218" y="151" text-anchor="middle" font-size="11" fill="#475569">Redux → Theme → Network → Auth → Gate / Shell</text>
 
-  <rect x="400" y="114" width="320" height="56" rx="8" fill="#ffffff" stroke="#bfdbfe"/>
-  <text x="560" y="136" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">store.ts (Redux Toolkit Store)</text>
-  <text x="560" y="155" text-anchor="middle" font-size="11" fill="#475569">Combines recommendations, analytics &amp; notifications</text>
+  <rect x="412" y="110" width="336" height="56" rx="8" fill="#ffffff" stroke="#bfdbfe"/>
+  <text x="580" y="132" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">store.ts (Redux Toolkit Store)</text>
+  <text x="580" y="151" text-anchor="middle" font-size="11" fill="#475569">recommendations · projects · analytics · notifications</text>
 
-  <rect x="744" y="114" width="320" height="56" rx="8" fill="#ffffff" stroke="#bfdbfe"/>
-  <text x="904" y="136" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">AppShell.tsx (Workspace Shell)</text>
-  <text x="904" y="155" text-anchor="middle" font-size="11" fill="#475569">Passes risk tolerance props; live unread &amp; ceiling badges</text>
+  <rect x="774" y="110" width="336" height="56" rx="8" fill="#ffffff" stroke="#bfdbfe"/>
+  <text x="942" y="132" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">AppShell.tsx (6-View Workspace Shell)</text>
+  <text x="942" y="151" text-anchor="middle" font-size="11" fill="#475569">Risk meter · live badges · Theme · API Sim · Sign Out</text>
 
-  <line x1="170" y1="184" x2="170" y2="216" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrowBlue)"/>
-  <line x1="430" y1="184" x2="430" y2="216" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrowBlue)"/>
-  <line x1="690" y1="184" x2="690" y2="216" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrowBlue)"/>
-  <line x1="950" y1="184" x2="950" y2="216" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrowBlue)"/>
+  <!-- Layer 1 -> Layer 2 arrows -->
+  <line x1="146" y1="180" x2="146" y2="214" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrowBlue)"/>
+  <line x1="363" y1="180" x2="363" y2="214" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrowBlue)"/>
+  <line x1="580" y1="180" x2="580" y2="214" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrowBlue)"/>
+  <line x1="797" y1="180" x2="797" y2="214" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrowBlue)"/>
+  <line x1="1014" y1="180" x2="1014" y2="214" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrowBlue)"/>
 
-  <!-- LAYER 2: VERTICAL FEATURE SLICES -->
-  <rect x="36" y="218" width="1048" height="256" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="6 4"/>
-  <text x="56" y="242" font-size="13" font-weight="700" fill="#0f172a">LAYER 2: VERTICAL FEATURE MODULES (src/features/*) — STRICT HORIZONTAL ISOLATION (0 CROSS-FEATURE IMPORTS)</text>
+  <!-- LAYER 2: 5 VERTICAL FEATURE SLICES -->
+  <rect x="30" y="216" width="1100" height="264" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="50" y="240" font-size="12.8" font-weight="700" fill="#0f172a">LAYER 2: FIVE ENCAPSULATED VERTICAL FEATURE SLICES (src/features/*) — STRICT HORIZONTAL ISOLATION</text>
 
-  <!-- Feature 1: Auth -->
-  <g filter="url(#shadow)">
-    <rect x="56" y="256" width="236" height="202" rx="10" fill="#f8fafc" stroke="#94a3b8"/>
-  </g>
-  <rect x="56" y="256" width="236" height="32" rx="10" fill="#1e293b"/>
-  <rect x="56" y="276" width="236" height="12" fill="#1e293b"/>
-  <text x="174" y="277" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">features/auth (index.ts)</text>
-  <rect x="68" y="298" width="212" height="34" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
-  <text x="174" y="313" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">AuthContainer → InvestorProfileView</text>
-  <text x="174" y="326" text-anchor="middle" font-size="10" fill="#64748b">Container / Presenter Pattern</text>
-  <rect x="68" y="340" width="212" height="34" rx="6" fill="#fef3c7" stroke="#fcd34d"/>
-  <text x="174" y="355" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">AuthContext (Context API)</text>
-  <text x="174" y="368" text-anchor="middle" font-size="10" fill="#92400e">JWT Session + Risk Ceiling</text>
-  <rect x="68" y="382" width="212" height="34" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
-  <text x="174" y="397" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">authApi.ts</text>
-  <text x="174" y="410" text-anchor="middle" font-size="10" fill="#64748b">/auth/login, /register, /me/risk-profile</text>
-  <text x="174" y="444" text-anchor="middle" font-size="10.5" font-weight="600" fill="#2563eb">Emits: domain/riskProfileUpdated</text>
+  <!-- Slice 1: auth -->
+  <g filter="url(#shadow)"><rect x="46" y="254" width="202" height="210" rx="10" fill="#f8fafc" stroke="#94a3b8"/></g>
+  <rect x="46" y="254" width="202" height="30" rx="10" fill="#1e293b"/>
+  <rect x="46" y="272" width="202" height="12" fill="#1e293b"/>
+  <text x="147" y="274" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">features/auth</text>
+  <rect x="56" y="294" width="182" height="38" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="147" y="310" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">AuthGate + ProfileView</text>
+  <text x="147" y="324" text-anchor="middle" font-size="9.5" fill="#64748b">Sign In / Register / Risk Profile</text>
+  <rect x="56" y="340" width="182" height="36" rx="6" fill="#fef3c7" stroke="#fcd34d"/>
+  <text x="147" y="355" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400e">Scoped AuthContext</text>
+  <text x="147" y="368" text-anchor="middle" font-size="9.5" fill="#92400e">JWT Session + Personas</text>
+  <rect x="56" y="384" width="182" height="34" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="147" y="399" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">authApi.ts</text>
+  <text x="147" y="412" text-anchor="middle" font-size="9.2" fill="#64748b">/login, /register, /risk-profile</text>
+  <text x="147" y="446" text-anchor="middle" font-size="9.8" font-weight="600" fill="#2563eb">Emits: riskProfileUpdated</text>
 
-  <!-- Feature 2: Recommendations -->
-  <g filter="url(#shadow)">
-    <rect x="314" y="256" width="236" height="202" rx="10" fill="#f8fafc" stroke="#94a3b8"/>
-  </g>
-  <rect x="314" y="256" width="236" height="32" rx="10" fill="#0f766e"/>
-  <rect x="314" y="276" width="236" height="12" fill="#0f766e"/>
-  <text x="432" y="277" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">features/recommendations (index.ts)</text>
-  <rect x="326" y="298" width="212" height="34" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
-  <text x="432" y="313" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">RecommendationsContainer</text>
-  <text x="432" y="326" text-anchor="middle" font-size="10" fill="#64748b">FeedView + AssetXaiModal + Filters</text>
-  <rect x="326" y="340" width="212" height="34" rx="6" fill="#dbeafe" stroke="#93c5fd"/>
-  <text x="432" y="355" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">recommendationsSlice (RTK)</text>
-  <text x="432" y="368" text-anchor="middle" font-size="10" fill="#1e40af">Hybrid / IBCF / UBCF + requestId</text>
-  <rect x="326" y="382" width="212" height="34" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
-  <text x="432" y="397" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">recommendationsApi.ts</text>
-  <text x="432" y="410" text-anchor="middle" font-size="10" fill="#64748b">/recommendations/* &amp; /interactions</text>
-  <text x="432" y="444" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f766e">Emits: domain/interactionRecorded</text>
+  <!-- Slice 2: recommendations -->
+  <g filter="url(#shadow)"><rect x="262" y="254" width="202" height="210" rx="10" fill="#f8fafc" stroke="#94a3b8"/></g>
+  <rect x="262" y="254" width="202" height="30" rx="10" fill="#0f766e"/>
+  <rect x="262" y="272" width="202" height="12" fill="#0f766e"/>
+  <text x="363" y="274" text-anchor="middle" font-size="11.2" font-weight="700" fill="#ffffff">features/recommendations</text>
+  <rect x="272" y="294" width="182" height="38" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="363" y="310" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">FeedView + XaiModal</text>
+  <text x="363" y="324" text-anchor="middle" font-size="9.5" fill="#64748b">Hybrid / IBCF / UBCF + Filters</text>
+  <rect x="272" y="340" width="182" height="36" rx="6" fill="#dbeafe" stroke="#93c5fd"/>
+  <text x="363" y="355" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e40af">recommendationsSlice</text>
+  <text x="363" y="368" text-anchor="middle" font-size="9.5" fill="#1e40af">AsyncThunks + requestId</text>
+  <rect x="272" y="384" width="182" height="34" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="363" y="399" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">recommendationsApi.ts</text>
+  <text x="363" y="412" text-anchor="middle" font-size="9.2" fill="#64748b">/recommendations/*, /interactions</text>
+  <text x="363" y="446" text-anchor="middle" font-size="9.8" font-weight="600" fill="#0f766e">Emits: interactionRecorded</text>
 
-  <!-- Feature 3: Analytics -->
-  <g filter="url(#shadow)">
-    <rect x="572" y="256" width="236" height="202" rx="10" fill="#f8fafc" stroke="#94a3b8"/>
-  </g>
-  <rect x="572" y="256" width="236" height="32" rx="10" fill="#4338ca"/>
-  <rect x="572" y="276" width="236" height="12" fill="#4338ca"/>
-  <text x="690" y="277" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">features/analytics (index.ts)</text>
-  <rect x="584" y="298" width="212" height="34" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
-  <text x="690" y="313" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">AnalyticsDashboardContainer</text>
-  <text x="690" y="326" text-anchor="middle" font-size="10" fill="#64748b">RiskKpiGrid, RiskBar, SectorDonut</text>
-  <rect x="584" y="340" width="212" height="34" rx="6" fill="#dbeafe" stroke="#93c5fd"/>
-  <text x="690" y="355" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">analyticsSlice (Redux Toolkit)</text>
-  <text x="690" y="368" text-anchor="middle" font-size="10" fill="#1e40af">Memoized selectors + extraReducers</text>
-  <rect x="584" y="382" width="212" height="34" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
-  <text x="690" y="397" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">analyticsApi.ts</text>
-  <text x="690" y="410" text-anchor="middle" font-size="10" fill="#64748b">/my-portfolio, /matrix-stats, /rebuild</text>
-  <text x="690" y="444" text-anchor="middle" font-size="10.5" font-weight="600" fill="#4338ca">Listens: interaction &amp; riskProfile</text>
+  <!-- Slice 3: projects -->
+  <g filter="url(#shadow)"><rect x="478" y="254" width="204" height="210" rx="10" fill="#f8fafc" stroke="#94a3b8"/></g>
+  <rect x="478" y="254" width="204" height="30" rx="10" fill="#0369a1"/>
+  <rect x="478" y="272" width="204" height="12" fill="#0369a1"/>
+  <text x="580" y="274" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">features/projects</text>
+  <rect x="488" y="294" width="184" height="38" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="580" y="310" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">ProjectsBoard + Modal</text>
+  <text x="580" y="324" text-anchor="middle" font-size="9.5" fill="#64748b">Research Kanban &amp; Filtering</text>
+  <rect x="488" y="340" width="184" height="36" rx="6" fill="#dbeafe" stroke="#93c5fd"/>
+  <text x="580" y="355" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e40af">projectsSlice (RTK)</text>
+  <text x="580" y="368" text-anchor="middle" font-size="9.5" fill="#1e40af">CRUD Thunks + Selectors</text>
+  <rect x="488" y="384" width="184" height="34" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="580" y="399" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">projectsApi.ts</text>
+  <text x="580" y="412" text-anchor="middle" font-size="9.2" fill="#64748b">Async workflow + persistence</text>
+  <text x="580" y="446" text-anchor="middle" font-size="9.8" font-weight="600" fill="#0369a1">Emits: workflowTask*</text>
 
-  <!-- Feature 4: Notifications -->
-  <g filter="url(#shadow)">
-    <rect x="830" y="256" width="234" height="202" rx="10" fill="#f8fafc" stroke="#94a3b8"/>
-  </g>
-  <rect x="830" y="256" width="234" height="32" rx="10" fill="#7c3aed"/>
-  <rect x="830" y="276" width="234" height="12" fill="#7c3aed"/>
-  <text x="947" y="277" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">features/notifications (index.ts)</text>
-  <rect x="842" y="298" width="210" height="34" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
-  <text x="947" y="313" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">NotificationsContainer</text>
-  <text x="947" y="326" text-anchor="middle" font-size="10" fill="#64748b">NotificationFeed + SettingsPanel</text>
-  <rect x="842" y="340" width="210" height="34" rx="6" fill="#dbeafe" stroke="#93c5fd"/>
-  <text x="947" y="355" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">notificationsSlice (RTK)</text>
-  <text x="947" y="368" text-anchor="middle" font-size="10" fill="#1e40af">extraReducers + unread count</text>
-  <rect x="842" y="382" width="210" height="34" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
-  <text x="947" y="397" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">notificationsApi.ts</text>
-  <text x="947" y="410" text-anchor="middle" font-size="10" fill="#64748b">GET /interactions/my-history</text>
-  <text x="947" y="444" text-anchor="middle" font-size="10.5" font-weight="600" fill="#7c3aed">Listens: all 3 domainEvents</text>
+  <!-- Slice 4: analytics & dataviz -->
+  <g filter="url(#shadow)"><rect x="696" y="254" width="202" height="210" rx="10" fill="#f8fafc" stroke="#94a3b8"/></g>
+  <rect x="696" y="254" width="202" height="30" rx="10" fill="#4338ca"/>
+  <rect x="696" y="272" width="202" height="12" fill="#4338ca"/>
+  <text x="797" y="274" text-anchor="middle" font-size="11.2" font-weight="700" fill="#ffffff">features/analytics + Viz</text>
+  <rect x="706" y="294" width="182" height="38" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="797" y="310" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">Dashboard + VizStudio</text>
+  <text x="797" y="324" text-anchor="middle" font-size="9.5" fill="#64748b">Frontier Scatter · Bars · Donut</text>
+  <rect x="706" y="340" width="182" height="36" rx="6" fill="#dbeafe" stroke="#93c5fd"/>
+  <text x="797" y="355" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e40af">analyticsSlice (RTK)</text>
+  <text x="797" y="368" text-anchor="middle" font-size="9.5" fill="#1e40af">extraReducers + Selectors</text>
+  <rect x="706" y="384" width="182" height="34" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="797" y="399" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">analyticsApi.ts</text>
+  <text x="797" y="412" text-anchor="middle" font-size="9.2" fill="#64748b">/my-portfolio, /matrix-stats</text>
+  <text x="797" y="446" text-anchor="middle" font-size="9.8" font-weight="600" fill="#4338ca">Listens: all domainEvents</text>
 
-  <line x1="174" y1="458" x2="174" y2="508" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
-  <line x1="432" y1="458" x2="432" y2="508" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
-  <line x1="690" y1="458" x2="690" y2="508" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
-  <line x1="947" y1="458" x2="947" y2="508" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <!-- Slice 5: notifications -->
+  <g filter="url(#shadow)"><rect x="912" y="254" width="202" height="210" rx="10" fill="#f8fafc" stroke="#94a3b8"/></g>
+  <rect x="912" y="254" width="202" height="30" rx="10" fill="#7c3aed"/>
+  <rect x="912" y="272" width="202" height="12" fill="#7c3aed"/>
+  <text x="1013" y="274" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">features/notifications</text>
+  <rect x="922" y="294" width="182" height="38" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="1013" y="310" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">AlertFeed + Settings</text>
+  <text x="1013" y="324" text-anchor="middle" font-size="9.5" fill="#64748b">Theme, Density, API Sim</text>
+  <rect x="922" y="340" width="182" height="36" rx="6" fill="#dbeafe" stroke="#93c5fd"/>
+  <text x="1013" y="355" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e40af">notificationsSlice</text>
+  <text x="1013" y="368" text-anchor="middle" font-size="9.5" fill="#1e40af">extraReducers + Unread Count</text>
+  <rect x="922" y="384" width="182" height="34" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="1013" y="399" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">notificationsApi.ts</text>
+  <text x="1013" y="412" text-anchor="middle" font-size="9.2" fill="#64748b">GET /interactions/my-history</text>
+  <text x="1013" y="446" text-anchor="middle" font-size="9.8" font-weight="600" fill="#7c3aed">Listens: all 5 domainEvents</text>
+
+  <!-- Layer 2 -> Layer 3 arrows -->
+  <line x1="147" y1="464" x2="147" y2="514" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="363" y1="464" x2="363" y2="514" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="580" y1="464" x2="580" y2="514" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="797" y1="464" x2="797" y2="514" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="1013" y1="464" x2="1013" y2="514" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
 
   <!-- LAYER 3: SHARED CORE -->
   <g filter="url(#shadow)">
-    <rect x="36" y="512" width="1048" height="156" rx="12" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+    <rect x="30" y="518" width="1100" height="158" rx="12" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
   </g>
-  <text x="56" y="536" font-size="13" font-weight="700" fill="#166534">LAYER 3: SHARED KERNEL &amp; INFRASTRUCTURE (src/shared/) — ZERO IMPORTS FROM features/ OR app/</text>
+  <text x="50" y="542" font-size="13" font-weight="700" fill="#166534">LAYER 3: SHARED KERNEL &amp; INFRASTRUCTURE (src/shared/) — ZERO IMPORTS FROM features/ OR app/</text>
 
-  <rect x="56" y="548" width="192" height="102" rx="8" fill="#ffffff" stroke="#bbf7d0"/>
-  <text x="152" y="570" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">UI Primitives</text>
-  <text x="152" y="589" text-anchor="middle" font-size="10.5" fill="#475569">Card, Button, Badge</text>
-  <text x="152" y="606" text-anchor="middle" font-size="10.5" fill="#475569">Modal, Skeleton</text>
-  <text x="152" y="623" text-anchor="middle" font-size="10.5" fill="#475569">ErrorBanner, EmptyState</text>
+  <rect x="50" y="554" width="202" height="104" rx="8" fill="#ffffff" stroke="#bbf7d0"/>
+  <text x="151" y="576" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">UI Kit &amp; Tokens</text>
+  <text x="151" y="595" text-anchor="middle" font-size="10.5" fill="#475569">Card, Button, Badge</text>
+  <text x="151" y="612" text-anchor="middle" font-size="10.5" fill="#475569">Modal, Skeleton, Error</text>
+  <text x="151" y="629" text-anchor="middle" font-size="10.5" fill="#475569">Dark/Light CSS Vars</text>
 
-  <rect x="262" y="548" width="192" height="102" rx="8" fill="#ffffff" stroke="#bbf7d0"/>
-  <text x="358" y="570" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Custom Hooks</text>
-  <text x="358" y="589" text-anchor="middle" font-size="10.5" fill="#475569">useDebounce&lt;T&gt;</text>
-  <text x="358" y="606" text-anchor="middle" font-size="10.5" fill="#475569">useLocalStorage&lt;T&gt;</text>
-  <text x="358" y="623" text-anchor="middle" font-size="10.5" fill="#475569">useOnlineStatus</text>
+  <rect x="266" y="554" width="202" height="104" rx="8" fill="#ffffff" stroke="#bbf7d0"/>
+  <text x="367" y="576" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Custom Hooks</text>
+  <text x="367" y="595" text-anchor="middle" font-size="10.5" fill="#475569">useDebounce&lt;T&gt;</text>
+  <text x="367" y="612" text-anchor="middle" font-size="10.5" fill="#475569">useLocalStorage&lt;T&gt;</text>
+  <text x="367" y="629" text-anchor="middle" font-size="10.5" fill="#475569">useOnlineStatus</text>
 
-  <rect x="468" y="548" width="192" height="102" rx="8" fill="#ffffff" stroke="#bbf7d0"/>
-  <text x="564" y="570" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Split Contexts</text>
-  <text x="564" y="589" text-anchor="middle" font-size="10.5" fill="#475569">ThemeStateContext</text>
-  <text x="564" y="606" text-anchor="middle" font-size="10.5" fill="#475569">ThemeActionsContext</text>
-  <text x="564" y="623" text-anchor="middle" font-size="10.5" fill="#475569">NetworkContext</text>
+  <rect x="482" y="554" width="202" height="104" rx="8" fill="#ffffff" stroke="#bbf7d0"/>
+  <text x="583" y="576" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Split Contexts</text>
+  <text x="583" y="595" text-anchor="middle" font-size="10.5" fill="#475569">ThemeStateContext</text>
+  <text x="583" y="612" text-anchor="middle" font-size="10.5" fill="#475569">ThemeActionsContext</text>
+  <text x="583" y="629" text-anchor="middle" font-size="10.5" fill="#475569">NetworkContext</text>
 
-  <rect x="674" y="548" width="192" height="102" rx="8" fill="#ffffff" stroke="#bbf7d0"/>
-  <text x="770" y="570" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Domain Events Bus</text>
-  <text x="770" y="589" text-anchor="middle" font-size="10.5" fill="#475569">interactionRecorded</text>
-  <text x="770" y="606" text-anchor="middle" font-size="10.5" fill="#475569">riskProfileUpdated</text>
-  <text x="770" y="623" text-anchor="middle" font-size="10.5" fill="#475569">cacheRebuilt</text>
+  <rect x="698" y="554" width="202" height="104" rx="8" fill="#ffffff" stroke="#bbf7d0"/>
+  <text x="799" y="576" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">5 Domain Events</text>
+  <text x="799" y="595" text-anchor="middle" font-size="10.5" fill="#475569">interactionRecorded</text>
+  <text x="799" y="612" text-anchor="middle" font-size="10.5" fill="#475569">riskProfile · cacheRebuilt</text>
+  <text x="799" y="629" text-anchor="middle" font-size="10.5" fill="#475569">workflowTaskCreated/Status</text>
 
-  <rect x="880" y="548" width="184" height="102" rx="8" fill="#ffffff" stroke="#bbf7d0"/>
-  <text x="972" y="570" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">FastAPI HTTP Client</text>
-  <text x="972" y="589" text-anchor="middle" font-size="10.5" fill="#475569">JWT Bearer + AbortSignal</text>
-  <text x="972" y="606" text-anchor="middle" font-size="10.5" fill="#475569">VITE_API_BASE_URL</text>
-  <text x="972" y="623" text-anchor="middle" font-size="10.5" fill="#475569">Offline Seed + API Sim</text>
+  <rect x="914" y="554" width="196" height="104" rx="8" fill="#ffffff" stroke="#bbf7d0"/>
+  <text x="1012" y="576" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">FastAPI Client</text>
+  <text x="1012" y="595" text-anchor="middle" font-size="10.5" fill="#475569">JWT Bearer + AbortSignal</text>
+  <text x="1012" y="612" text-anchor="middle" font-size="10.5" fill="#475569">Azure HTTPS Backend</text>
+  <text x="1012" y="629" text-anchor="middle" font-size="10.5" fill="#475569">Offline Seed + API Sim</text>
 </svg>
