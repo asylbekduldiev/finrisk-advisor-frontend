@@ -1,9 +1,5 @@
 # FinRisk Advisor v2.0 — Modular Frontend Application Architecture
 
-> **Student:** Duldiyev Assylbek (`CSE-2603M`)  
-> **Course:** AF — Advanced Frontend (7M06105 Computer Science & Engineering, Astana IT University)  
-> **Assignment:** Assignment 1 — Design and Implementation of a Modular Frontend Application Architecture (LO1)  
-> **Master's Thesis Alignment:** *«Модель прогнозирования финансовых рисков на основе нейросетевых ансамблей»*  
 > **Stack:** React 19 · TypeScript 5.7 · Vite 6 · Redux Toolkit 2.6 · Split Context API · FastAPI + MongoDB · Azure Cloud
 
 FinRisk Advisor v2.0 replaces a legacy 1,868-line monolithic vanilla HTML dashboard with a strict **Feature-Based Modular React Architecture** integrated directly with the FinRisk FastAPI + MongoDB + Neural Network Ensemble (`LSTM + FinBERT + XGBoost`) backend.
