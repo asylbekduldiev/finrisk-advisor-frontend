@@ -14,7 +14,7 @@ ACA_ENV="${ACA_ENV:-env-finrisk-advisor}"
 MONGO_APP="${MONGO_APP:-finrisk-mongo}"
 API_APP="${API_APP:-finrisk-api}"
 WEB_APP="${WEB_APP:-finrisk-web}"
-BACKEND_DIR="${BACKEND_DIR:-/Users/asylbekduldiev/Developer/finrisk_recommendation_platform/backend}"
+BACKEND_DIR="${BACKEND_DIR:-/Users/asylbekduldiev/Uny/Thesis/finrisk-backend/backend}"
 FRONTEND_DIR="${FRONTEND_DIR:-/Users/asylbekduldiev/Uny/Thesis/finrisk}"
 
 echo "==> Checking Azure login..."
