@@ -1,24 +1,34 @@
-import { Profiler, useState } from 'react';
-import { Activity, BarChart3, Table2, Zap } from 'lucide-react';
-import { Badge, Button, Card } from '@shared';
+import {
+  Profiler,
+  Suspense,
+  lazy,
+  useCallback,
+  useMemo,
+  useState,
+} from 'react';
+import { BarChart3, Table2, Zap } from 'lucide-react';
+import { Badge, Button, Card, useDebounce } from '@shared';
 import { SCREENER_DATASET_2500, SCREENER_SECTORS } from '../model/generateDataset';
 import { screenerPerfTracker } from '../model/perfTracker';
 import { computeScreenerSummary } from '../model/riskSummary';
 import type { ScreenerInstrument } from '../model/types';
-import { ScreenerRowView } from './ScreenerRowView';
-// a2-v1-unoptimized: Heavy Recharts views eagerly imported in initial bundle!
-import { ScreenerChartsView } from './ScreenerChartsView';
-import { ScreenerXaiModal } from './ScreenerXaiModal';
+import { ScreenerKpiBar } from './ScreenerKpiBar';
+import { VirtualizedScreenerGrid } from './VirtualizedScreenerGrid';
+
+// a2-v2-optimized: Route/View & Modal lazy loading isolates ~454 KB of Recharts off critical path
+const LazyScreenerChartsView = lazy(() => import('./ScreenerChartsView'));
+const LazyScreenerXaiModal = lazy(() => import('./ScreenerXaiModal'));
 
 type SortKey = 'predictedRiskScore' | 'sharpeRatio' | 'price' | 'changePct';
 type SubView = 'grid' | 'charts';
 
 /**
- * a2-v1-unoptimized Baseline for Assignment 2 (LO3):
- *  - Renders all 2,500 rows directly into the DOM (no react-window virtualization)
- *  - No React.memo / useCallback on ScreenerRowView
- *  - No useMemo on filter/sort or multi-pass computeScreenerSummary
- *  - Eagerly bundles Recharts ScreenerChartsView and ScreenerXaiModal into main chunk
+ * a2-v2-optimized Market Screener (LO3):
+ *  - react-window FixedSizeList virtualization
+ *  - React.memo on ScreenerRowView, VirtualizedScreenerGrid, ScreenerKpiBar
+ *  - useMemo on filter/sort & 24-step Monte Carlo stress summary
+ *  - useCallback stabilized callbacks + shared useDebounce(180ms)
+ *  - React.lazy + Suspense for Recharts Charts sub-view & XAI Modal
  */
 export function ScreenerContainer() {
   const [subView, setSubView] = useState<SubView>('grid');
@@ -29,47 +39,75 @@ export function ScreenerContainer() {
   const [watchlist, setWatchlist] = useState<Set<string>>(
     () => new Set(['inst-0001', 'inst-0003']),
   );
-  const [selectedAsset, setSelectedAsset] = useState<ScreenerInstrument | null>(null);
+  const [selectedAsset, setSelectedAsset] = useState<ScreenerInstrument | null>(
+    null,
+  );
   const [marketPulse, setMarketPulse] = useState(0);
 
-  // ANTI-PATTERN: Re-filters and sorts 2,500 records on every render (even unrelated marketPulse!)
-  const q = searchQuery.trim().toLowerCase();
-  const filteredAssets = SCREENER_DATASET_2500.filter((item) => {
-    const matchesSector = sectorFilter === 'all' || item.sector === sectorFilter;
-    const matchesRisk = item.predictedRiskScore <= maxRisk + 0.001;
-    const matchesQuery =
-      q.length === 0 ||
-      item.ticker.toLowerCase().includes(q) ||
-      item.name.toLowerCase().includes(q) ||
-      item.sector.toLowerCase().includes(q);
-    return matchesSector && matchesRisk && matchesQuery;
-  }).sort((a, b) =>
-    sortBy === 'sharpeRatio' || sortBy === 'changePct'
-      ? b[sortBy] - a[sortBy]
-      : a[sortBy] - b[sortBy],
-  );
+  const debouncedQuery = useDebounce(searchQuery, 180);
 
-  // ANTI-PATTERN: Re-runs 24-step Monte Carlo stress aggregation on every render
-  screenerPerfTracker.summaryComputations += 1;
-  const summary = computeScreenerSummary(filteredAssets);
+  const filteredAssets = useMemo(() => {
+    const q = debouncedQuery.trim().toLowerCase();
+    return SCREENER_DATASET_2500.filter((item) => {
+      const matchesSector =
+        sectorFilter === 'all' || item.sector === sectorFilter;
+      const matchesRisk = item.predictedRiskScore <= maxRisk + 0.001;
+      const matchesQuery =
+        q.length === 0 ||
+        item.ticker.toLowerCase().includes(q) ||
+        item.name.toLowerCase().includes(q) ||
+        item.sector.toLowerCase().includes(q);
+      return matchesSector && matchesRisk && matchesQuery;
+    }).sort((a, b) =>
+      sortBy === 'sharpeRatio' || sortBy === 'changePct'
+        ? b[sortBy] - a[sortBy]
+        : a[sortBy] - b[sortBy],
+    );
+  }, [debouncedQuery, sectorFilter, maxRisk, sortBy]);
 
-  const toggleWatchlist = (id: string) => {
+  const summary = useMemo(() => {
+    screenerPerfTracker.summaryComputations += 1;
+    return computeScreenerSummary(filteredAssets);
+  }, [filteredAssets]);
+
+  const handleToggleWatchlist = useCallback((id: string) => {
     setWatchlist((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
       return next;
     });
-  };
+  }, []);
 
-  const handleProfilerRender = (
-    _id: string,
-    _phase: 'mount' | 'update' | 'nested-update',
-    actualDuration: number,
-    baseDuration: number,
-  ) => {
-    screenerPerfTracker.recordCommit('a2-v1-unoptimized', actualDuration, baseDuration);
-  };
+  const handleInspectAsset = useCallback((asset: ScreenerInstrument) => {
+    setSelectedAsset(asset);
+  }, []);
+
+  const handleCloseModal = useCallback(() => {
+    setSelectedAsset(null);
+  }, []);
+
+  const handleResetFilters = useCallback(() => {
+    setSearchQuery('');
+    setSectorFilter('all');
+    setMaxRisk(1.0);
+  }, []);
+
+  const handleProfilerRender = useCallback(
+    (
+      _id: string,
+      _phase: 'mount' | 'update' | 'nested-update',
+      actualDuration: number,
+      baseDuration: number,
+    ) => {
+      screenerPerfTracker.recordCommit(
+        'a2-v2-optimized',
+        actualDuration,
+        baseDuration,
+      );
+    },
+    [],
+  );
 
   const snap = window.__FINRISK_PERF__;
 
@@ -81,10 +119,10 @@ export function ScreenerContainer() {
             <h1 style={{ margin: 0, fontSize: 21, letterSpacing: '-0.02em' }}>
               Market &amp; Risk Screener (2,500 Instruments)
             </h1>
-            <Badge tone="danger">v1 — UNOPTIMIZED BASELINE</Badge>
+            <Badge tone="success">v2 — OPTIMIZED</Badge>
           </div>
           <p className="muted" style={{ margin: '3px 0 0' }}>
-            Direct 2,500-row DOM rendering · No memoization · Eager Recharts bundle
+            react-window virtualization · React.memo · useMemo · useCallback · React.lazy Recharts
           </p>
         </div>
 
@@ -96,7 +134,7 @@ export function ScreenerContainer() {
               onClick={() => setSubView('grid')}
             >
               <Table2 size={13} style={{ verticalAlign: 'middle', marginRight: 5 }} />
-              Data Grid (2,500)
+              Virtualized Grid (2,500)
             </button>
             <button
               type="button"
@@ -104,7 +142,7 @@ export function ScreenerContainer() {
               onClick={() => setSubView('charts')}
             >
               <BarChart3 size={13} style={{ verticalAlign: 'middle', marginRight: 5 }} />
-              Recharts Analytics
+              Recharts (Lazy)
             </button>
           </div>
 
@@ -123,82 +161,44 @@ export function ScreenerContainer() {
       <section className="profiler-hud">
         <div>
           <div className="profiler-hud-label">Mode</div>
-          <div className="profiler-hud-val" style={{ color: 'var(--danger-text)', fontSize: 14 }}>
-            UNOPTIMIZED
+          <div className="profiler-hud-val" style={{ color: 'var(--success-text)', fontSize: 14 }}>
+            OPTIMIZED
           </div>
         </div>
         <div>
           <div className="profiler-hud-label">Last Commit</div>
-          <div className="profiler-hud-val" style={{ color: 'var(--warning-text)' }}>
+          <div className="profiler-hud-val" style={{ color: 'var(--success-text)' }}>
             {snap ? `${snap.lastActualMs.toFixed(1)} ms` : '—'}
           </div>
         </div>
         <div>
           <div className="profiler-hud-label">Max Commit</div>
-          <div className="profiler-hud-val" style={{ color: 'var(--danger-text)' }}>
+          <div className="profiler-hud-val" style={{ color: 'var(--accent-primary)' }}>
             {snap ? `${snap.maxActualMs.toFixed(1)} ms` : '—'}
           </div>
         </div>
         <div>
           <div className="profiler-hud-label">Row Renders</div>
-          <div className="profiler-hud-val">
+          <div className="profiler-hud-val" style={{ color: 'var(--success-text)' }}>
             {screenerPerfTracker.rowRenders.toLocaleString()}
           </div>
         </div>
         <div>
           <div className="profiler-hud-label">Live DOM Nodes</div>
-          <div className="profiler-hud-val" style={{ color: 'var(--danger-text)' }}>
+          <div className="profiler-hud-val" style={{ color: 'var(--success-text)' }}>
             {snap ? snap.domNodes.toLocaleString() : '—'}
           </div>
         </div>
         <div>
           <div className="profiler-hud-label">Summary Runs</div>
-          <div className="profiler-hud-val">
+          <div className="profiler-hud-val" style={{ color: 'var(--success-text)' }}>
             {screenerPerfTracker.summaryComputations}
           </div>
         </div>
       </section>
 
       <Profiler id="FinRiskScreener" onRender={handleProfilerRender}>
-        <section className="grid-kpi">
-          <Card className="kpi-card">
-            <div className="profiler-hud-label">Matched Instruments</div>
-            <div className="tabular" style={{ fontSize: 24, fontWeight: 800, marginTop: 6 }}>
-              {summary.count.toLocaleString()} / 2,500
-            </div>
-            <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>
-              Watchlisted: {watchlist.size} · Pulse #{marketPulse}
-            </div>
-          </Card>
-          <Card className="kpi-card">
-            <div className="profiler-hud-label">Mean Neural Risk (R_pred)</div>
-            <div className="tabular" style={{ fontSize: 24, fontWeight: 800, marginTop: 6, color: 'var(--accent-primary)' }}>
-              {summary.avgRisk.toFixed(3)}
-            </div>
-            <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>
-              Avg VaR 95%: {summary.avgVar95}% · Sharpe {summary.avgSharpe}
-            </div>
-          </Card>
-          <Card className="kpi-card">
-            <div className="profiler-hud-label">Fiduciary Eligible (≤0.28)</div>
-            <div className="tabular" style={{ fontSize: 24, fontWeight: 800, marginTop: 6, color: 'var(--success-text)' }}>
-              {summary.conservativeEligible.toLocaleString()}
-            </div>
-            <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>
-              Moderate (≤0.58): {summary.moderateEligible.toLocaleString()}
-            </div>
-          </Card>
-          <Card className="kpi-card">
-            <div className="profiler-hud-label">Monte Carlo Stress Index</div>
-            <div className="tabular" style={{ fontSize: 24, fontWeight: 800, marginTop: 6, color: 'var(--warning-text)' }}>
-              <Activity size={17} style={{ verticalAlign: 'middle', marginRight: 5 }} />
-              {summary.stressIndex}
-            </div>
-            <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>
-              High-Risk Flagged: {summary.highRiskFlagged.toLocaleString()}
-            </div>
-          </Card>
-        </section>
+        <ScreenerKpiBar summary={summary} watchlistSize={watchlist.size} />
 
         {subView === 'grid' ? (
           <>
@@ -208,7 +208,7 @@ export function ScreenerContainer() {
                   id="screener-search"
                   className="input"
                   type="search"
-                  placeholder="Search 2,500 tickers, names, or sectors..."
+                  placeholder="Search 2,500 tickers, names, or sectors (180ms debounced)..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
@@ -245,54 +245,45 @@ export function ScreenerContainer() {
                     onChange={(e) => setMaxRisk(Number(e.target.value))}
                   />
                 </label>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  onClick={() => {
-                    setSearchQuery('');
-                    setSectorFilter('all');
-                    setMaxRisk(1.0);
-                  }}
-                >
+                <Button size="sm" variant="secondary" onClick={handleResetFilters}>
                   Reset
                 </Button>
               </div>
             </Card>
 
-            <section className="screener-viewport-raw">
-              <div className="screener-header-row">
-                <div>Ticker</div>
-                <div>Instrument Name</div>
-                <div>Sector</div>
-                <div>Price</div>
-                <div>24h %</div>
-                <div>R_pred</div>
-                <div>Sharpe</div>
-                <div>VaR 95%</div>
-                <div>Actions</div>
-              </div>
-              {filteredAssets.map((asset) => (
-                <ScreenerRowView
-                  key={asset.id}
-                  asset={asset}
-                  isWatchlisted={watchlist.has(asset.id)}
-                  isSelected={selectedAsset?.id === asset.id}
-                  onToggleWatchlist={(id) => toggleWatchlist(id)}
-                  onInspect={(item) => setSelectedAsset(item)}
-                />
-              ))}
-            </section>
+            <VirtualizedScreenerGrid
+              items={filteredAssets}
+              watchlist={watchlist}
+              selectedId={selectedAsset?.id ?? null}
+              onToggleWatchlist={handleToggleWatchlist}
+              onInspect={handleInspectAsset}
+            />
           </>
         ) : (
-          <ScreenerChartsView instruments={filteredAssets} summary={summary} />
+          <Suspense
+            fallback={
+              <div className="lazy-fallback">
+                Loading deferred Recharts Analytics chunk...
+              </div>
+            }
+          >
+            <LazyScreenerChartsView instruments={filteredAssets} summary={summary} />
+          </Suspense>
         )}
       </Profiler>
 
       {selectedAsset && (
-        <ScreenerXaiModal
-          asset={selectedAsset}
-          onClose={() => setSelectedAsset(null)}
-        />
+        <Suspense
+          fallback={
+            <div className="modal-backdrop">
+              <div className="modal-panel">
+                <div className="lazy-fallback">Loading XAI Inspector chunk...</div>
+              </div>
+            </div>
+          }
+        >
+          <LazyScreenerXaiModal asset={selectedAsset} onClose={handleCloseModal} />
+        </Suspense>
       )}
     </div>
   );

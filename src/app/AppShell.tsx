@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import {
   Activity,
   BarChart3,
@@ -16,25 +16,44 @@ import {
 } from 'lucide-react';
 import {
   AnalyticsDashboardContainer,
-  DataVizStudioContainer,
   fetchAnalyticsWorkspace,
 } from '@features/analytics';
-import { AuthContainer, useAuth } from '@features/auth';
+import { useAuth } from '@features/auth';
 import {
-  NotificationsContainer,
   fetchNotifications,
   selectUnreadNotificationsCount,
 } from '@features/notifications';
 import {
-  ProjectsContainer,
   fetchProjectsWorkspace,
   selectWorkflowSummary,
 } from '@features/projects';
-import {
-  RecommendationsContainer,
-  selectRecommendationsCount,
-} from '@features/recommendations';
-import { ScreenerContainer } from '@features/screener';
+import { selectRecommendationsCount } from '@features/recommendations';
+
+// Route/Tab-level Code Splitting via React.lazy (strictly importing via public feature barrels!)
+const LazyScreenerContainer = lazy(() =>
+  import('@features/screener').then((m) => ({ default: m.ScreenerContainer })),
+);
+const LazyRecommendationsContainer = lazy(() =>
+  import('@features/recommendations').then((m) => ({
+    default: m.RecommendationsContainer,
+  })),
+);
+const LazyProjectsContainer = lazy(() =>
+  import('@features/projects').then((m) => ({ default: m.ProjectsContainer })),
+);
+const LazyDataVizStudioContainer = lazy(() =>
+  import('@features/analytics').then((m) => ({
+    default: m.DataVizStudioContainer,
+  })),
+);
+const LazyNotificationsContainer = lazy(() =>
+  import('@features/notifications').then((m) => ({
+    default: m.NotificationsContainer,
+  })),
+);
+const LazyAuthContainer = lazy(() =>
+  import('@features/auth').then((m) => ({ default: m.AuthContainer })),
+);
 import {
   Badge,
   Button,
@@ -384,32 +403,40 @@ export function AppShell() {
         </header>
 
         <main className="app-content">
-          {activeModule === 'analytics' && (
-            <AnalyticsDashboardContainer
-              riskTolerance={riskTolerance}
-              investmentBudget={investmentBudget}
-            />
-          )}
-          {activeModule === 'recommendations' && (
-            <RecommendationsContainer
-              riskTolerance={riskTolerance}
-              preferredSectors={preferredSectors}
-            />
-          )}
-          {activeModule === 'screener' && <ScreenerContainer />}
-          {activeModule === 'projects' && (
-            <ProjectsContainer
-              currentUserName={user?.fullName ?? 'Duldiyev Assylbek'}
-            />
-          )}
-          {activeModule === 'dataviz' && (
-            <DataVizStudioContainer
-              riskTolerance={riskTolerance}
-              investmentBudget={investmentBudget}
-            />
-          )}
-          {activeModule === 'notifications' && <NotificationsContainer />}
-          {activeModule === 'auth' && <AuthContainer />}
+          <Suspense
+            fallback={
+              <div className="lazy-fallback">
+                Loading modular feature bundle...
+              </div>
+            }
+          >
+            {activeModule === 'analytics' && (
+              <AnalyticsDashboardContainer
+                riskTolerance={riskTolerance}
+                investmentBudget={investmentBudget}
+              />
+            )}
+            {activeModule === 'recommendations' && (
+              <LazyRecommendationsContainer
+                riskTolerance={riskTolerance}
+                preferredSectors={preferredSectors}
+              />
+            )}
+            {activeModule === 'screener' && <LazyScreenerContainer />}
+            {activeModule === 'projects' && (
+              <LazyProjectsContainer
+                currentUserName={user?.fullName ?? 'Duldiyev Assylbek'}
+              />
+            )}
+            {activeModule === 'dataviz' && (
+              <LazyDataVizStudioContainer
+                riskTolerance={riskTolerance}
+                investmentBudget={investmentBudget}
+              />
+            )}
+            {activeModule === 'notifications' && <LazyNotificationsContainer />}
+            {activeModule === 'auth' && <LazyAuthContainer />}
+          </Suspense>
         </main>
       </div>
     </div>

@@ -21,4 +21,17 @@ export default defineConfig({
       'react-dom/client': 'react-dom/profiling',
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        // Split react-window cleanly while letting React.lazy isolate Recharts & lazy routes
+        manualChunks(id) {
+          if (id.includes('node_modules/react-window')) {
+            return 'virtualization-vendor';
+          }
+          return undefined;
+        },
+      },
+    },
+  },
 });

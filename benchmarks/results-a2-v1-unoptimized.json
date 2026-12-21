@@ -1,0 +1,51 @@
+{
+  "version": "a2-v1-unoptimized",
+  "timestamp": "2026-12-21T11:02:49.464Z",
+  "cpuThrottleRate": 4,
+  "bundles": {
+    "chunkCount": 1,
+    "initialChunkCount": 1,
+    "initialRawKb": 846.47,
+    "initialGzipKb": 239.64,
+    "totalRawKb": 846.47,
+    "totalGzipKb": 239.64,
+    "deferredRawKb": 0,
+    "deferredGzipKb": 0,
+    "chunks": [
+      {
+        "file": "index-Cs8Pq2ME.js",
+        "rawKb": 846.47,
+        "gzipKb": 239.64
+      }
+    ]
+  },
+  "initialLoad": {
+    "appShellLoadWallMs": 1290,
+    "fcpMs": 912,
+    "screenerMountWallMs": 1601.5,
+    "initialCommitActualMs": 214.8,
+    "domNodes": 40223,
+    "jsHeapMb": 21.32,
+    "initialRowRenders": 2500
+  },
+  "unrelatedMarketTicks": {
+    "iterations": 5,
+    "avgInteractionMs": 186,
+    "maxInteractionMs": 198.2,
+    "lastCommitMs": 54.4,
+    "deltaRowRenders": 12500,
+    "deltaSummaryRuns": 5
+  },
+  "searchFiltering": {
+    "queries": [
+      "Tech",
+      "KSPI",
+      "FinTech",
+      ""
+    ],
+    "avgCommitMs": 69.99,
+    "lastCommitMs": 166.5,
+    "deltaRowRenders": 3403,
+    "deltaSummaryRuns": 4
+  }
+}

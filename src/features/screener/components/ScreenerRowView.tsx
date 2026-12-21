@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { memo, type CSSProperties } from 'react';
 import type { ScreenerInstrument } from '../model/types';
 import { screenerPerfTracker } from '../model/perfTracker';
 
@@ -12,10 +12,9 @@ export interface ScreenerRowViewProps {
 }
 
 /**
- * a2-v1-unoptimized: Unmemoized row component (no React.memo).
- * Every parent update forces all 2,500 rows to re-render.
+ * a2-v2-optimized: Wrapped in React.memo with stabilized useCallback handlers.
  */
-export function ScreenerRowView({
+export const ScreenerRowView = memo(function ScreenerRowView({
   asset,
   isWatchlisted,
   isSelected,
@@ -103,4 +102,4 @@ export function ScreenerRowView({
       </div>
     </div>
   );
-}
+});
