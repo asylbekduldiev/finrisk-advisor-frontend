@@ -9,6 +9,7 @@ import {
   ShieldCheck,
   Sparkles,
   Sun,
+  Table2,
   UserCircle2,
   Wifi,
   WifiOff,
@@ -33,6 +34,7 @@ import {
   RecommendationsContainer,
   selectRecommendationsCount,
 } from '@features/recommendations';
+import { ScreenerContainer } from '@features/screener';
 import {
   Badge,
   Button,
@@ -50,6 +52,7 @@ import { useAppDispatch, useAppSelector } from './store/hooks';
 type ActiveModule =
   | 'analytics'
   | 'recommendations'
+  | 'screener'
   | 'projects'
   | 'dataviz'
   | 'notifications'
@@ -63,6 +66,10 @@ const MODULE_META: Record<ActiveModule, { label: string; subtitle: string }> = {
   recommendations: {
     label: 'Risk-Aware Recommender',
     subtitle: 'Hybrid Risk-Bounded Engine (LSTM+FinBERT+XGBoost) · IBCF · UBCF',
+  },
+  screener: {
+    label: 'Market Screener (2,500 Assets)',
+    subtitle: 'LO3 Performance Profiling · 2,500-Instrument Risk Grid & Recharts Analytics',
   },
   projects: {
     label: 'Projects & Task Management',
@@ -130,6 +137,13 @@ export function AppShell() {
       icon: Sparkles,
       badge: recommendationsCount > 0 ? recommendationsCount : undefined,
       badgeTone: 'neutral',
+    },
+    {
+      id: 'screener',
+      label: 'Market Screener',
+      icon: Table2,
+      badge: '2.5k',
+      badgeTone: 'info',
     },
     {
       id: 'projects',
@@ -382,6 +396,7 @@ export function AppShell() {
               preferredSectors={preferredSectors}
             />
           )}
+          {activeModule === 'screener' && <ScreenerContainer />}
           {activeModule === 'projects' && (
             <ProjectsContainer
               currentUserName={user?.fullName ?? 'Duldiyev Assylbek'}
