@@ -126,5 +126,3 @@ export function generateScreenerDataset(count = 2500): ScreenerInstrument[] {
 
   return items;
 }
-
-export const SCREENER_DATASET_2500: ScreenerInstrument[] = generateScreenerDataset(2500);
