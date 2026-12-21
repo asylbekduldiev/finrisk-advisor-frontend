@@ -3,7 +3,8 @@
 > **Student:** Duldiyev Assylbek (`CSE-2603M`)  
 > **Program:** 7M06105 — Computer Science and Engineering, Astana IT University  
 > **Course:** AF — Advanced Frontend (2026–2027) | **Learning Outcome:** LO3 (20 points)  
-> **Application:** FinRisk Advisor — Continuous Evolution of the Live Azure-Deployed Modular SPA (`asylbekduldiev/finrisk-advisor-frontend`, private)  
+> **Application:** FinRisk Advisor — Continuous Evolution of the Live Azure-Deployed Modular SPA  
+> **GitHub Repository (Private):** `https://github.com/asylbekduldiev/finrisk-advisor-frontend`  
 > **Git Milestones:** `v1-assignment-1` → `a2-v1-unoptimized` → `a2-v2-optimized` (`main`)  
 > **Live Deployment:** `https://finrisk-web.jollyground-180e3e9f.germanywestcentral.azurecontainerapps.io`
 
