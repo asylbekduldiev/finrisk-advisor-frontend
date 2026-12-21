@@ -15,7 +15,7 @@ MONGO_APP="${MONGO_APP:-finrisk-mongo}"
 API_APP="${API_APP:-finrisk-api}"
 WEB_APP="${WEB_APP:-finrisk-web}"
 BACKEND_DIR="${BACKEND_DIR:-/Users/asylbekduldiev/Developer/finrisk_recommendation_platform/backend}"
-FRONTEND_DIR="${FRONTEND_DIR:-/Users/asylbekduldiev/Uny/adv-frontend/assignment-1}"
+FRONTEND_DIR="${FRONTEND_DIR:-/Users/asylbekduldiev/Uny/Thesis/finrisk}"
 
 echo "==> Checking Azure login..."
 az account show --query "{subscription:name, user:user.name}" -o table
