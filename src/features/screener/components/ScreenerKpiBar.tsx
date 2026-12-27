@@ -20,7 +20,7 @@ export const ScreenerKpiBar = memo(function ScreenerKpiBar({
           {summary.count.toLocaleString()} / 2,500
         </div>
         <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>
-          Watchlisted: {watchlistSize} · Virtualized Window
+          Watchlist: {watchlistSize} saved
         </div>
       </Card>
       <Card className="kpi-card">

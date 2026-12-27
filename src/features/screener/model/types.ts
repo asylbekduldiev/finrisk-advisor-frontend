@@ -43,15 +43,3 @@ export interface ScreenerSummaryMetrics {
   stressIndex: number;
   sectorStats: SectorStat[];
 }
-
-export interface ProfilerSnapshot {
-  version: 'a2-v1-unoptimized' | 'a2-v2-optimized';
-  commits: number;
-  lastActualMs: number;
-  lastBaseMs: number;
-  avgActualMs: number;
-  maxActualMs: number;
-  rowRenders: number;
-  domNodes: number;
-  summaryComputations: number;
-}

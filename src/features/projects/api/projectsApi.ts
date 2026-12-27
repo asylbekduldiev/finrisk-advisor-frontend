@@ -1,8 +1,3 @@
-import {
-  HttpClientError,
-  delay,
-  getNetworkMode,
-} from '@shared';
 import type {
   CreateWorkflowTaskInput,
   ResearchProject,
@@ -127,27 +122,8 @@ function persistTasks(tasks: WorkflowTask[]): void {
   }
 }
 
-async function runSimulatedTransport(
-  label: string,
-  signal?: AbortSignal,
-): Promise<void> {
-  const mode = getNetworkMode();
-  await delay(mode === 'slow' ? 1350 : 220, signal);
-  if (mode === 'error') {
-    throw new HttpClientError(
-      `Simulated 503 outage on ${label}. Switch API Sim to Normal and click Retry.`,
-      'SIMULATED_OUTAGE',
-      503,
-      true,
-    );
-  }
-}
-
 export const projectsApi = {
-  async fetchWorkspace(
-    signal?: AbortSignal,
-  ): Promise<{ projects: ResearchProject[]; tasks: WorkflowTask[] }> {
-    await runSimulatedTransport('GET /workflow/projects', signal);
+  async fetchWorkspace(): Promise<{ projects: ResearchProject[]; tasks: WorkflowTask[] }> {
     return {
       projects: SEED_PROJECTS,
       tasks: loadPersistedTasks(),
@@ -157,9 +133,7 @@ export const projectsApi = {
   async createTask(
     input: CreateWorkflowTaskInput,
     currentTasks: WorkflowTask[],
-    signal?: AbortSignal,
   ): Promise<WorkflowTask> {
-    await runSimulatedTransport('POST /workflow/tasks', signal);
     const created: WorkflowTask = {
       id: `wf-${Date.now().toString(36)}`,
       projectId: input.projectId,
@@ -179,9 +153,7 @@ export const projectsApi = {
     taskId: string,
     nextStatus: WorkflowStatus,
     currentTasks: WorkflowTask[],
-    signal?: AbortSignal,
   ): Promise<{ taskId: string; nextStatus: WorkflowStatus; updatedAt: string }> {
-    await runSimulatedTransport(`PATCH /workflow/tasks/${taskId}`, signal);
     const updatedAt = new Date().toISOString();
     const updated = currentTasks.map((t) =>
       t.id === taskId ? { ...t, status: nextStatus, updatedAt } : t,

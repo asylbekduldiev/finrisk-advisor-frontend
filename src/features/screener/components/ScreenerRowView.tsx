@@ -1,6 +1,5 @@
 import { memo, type CSSProperties } from 'react';
 import type { ScreenerInstrument } from '../model/types';
-import { screenerPerfTracker } from '../model/perfTracker';
 
 export interface ScreenerRowViewProps {
   asset: ScreenerInstrument;
@@ -12,7 +11,7 @@ export interface ScreenerRowViewProps {
 }
 
 /**
- * a2-v2-optimized: Wrapped in React.memo with stabilized useCallback handlers.
+ * Memoized row component rendered inside the virtualized market screener viewport.
  */
 export const ScreenerRowView = memo(function ScreenerRowView({
   asset,
@@ -22,7 +21,6 @@ export const ScreenerRowView = memo(function ScreenerRowView({
   onInspect,
   style,
 }: ScreenerRowViewProps) {
-  screenerPerfTracker.rowRenders += 1;
 
   const tone =
     asset.predictedRiskScore <= 0.28
@@ -40,9 +38,22 @@ export const ScreenerRowView = memo(function ScreenerRowView({
 
   return (
     <div style={style} className={`screener-row ${isSelected ? 'selected' : ''}`}>
-      <div className="mono" style={{ fontWeight: 700, color: 'var(--accent-text)' }}>
+      <button
+        type="button"
+        className="mono"
+        onClick={() => onInspect(asset)}
+        style={{
+          fontWeight: 700,
+          color: 'var(--accent-text)',
+          background: 'transparent',
+          border: 'none',
+          padding: 0,
+          textAlign: 'left',
+          cursor: 'pointer',
+        }}
+      >
         {asset.ticker}
-      </div>
+      </button>
       <div
         style={{
           overflow: 'hidden',
@@ -97,7 +108,7 @@ export const ScreenerRowView = memo(function ScreenerRowView({
           className="btn btn-sm btn-secondary"
           onClick={() => onInspect(asset)}
         >
-          XAI
+          Details
         </button>
       </div>
     </div>

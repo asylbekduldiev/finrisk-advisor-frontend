@@ -27,9 +27,8 @@ interface DetailLocationState {
 }
 
 /**
- * Dynamic Route Page: `/screener/:instrumentId`
- * Loads the specific instrument asynchronously via Redux Toolkit `createAsyncThunk`
- * and preserves the user's previous URL filter query when navigating back.
+ * Instrument Details Page (`/screener/:instrumentId`).
+ * Displays valuation metrics, 12-month price trajectory, and ensemble risk attribution.
  */
 export function ScreenerDetailContainer() {
   const { instrumentId = 'KSPI' } = useParams<{ instrumentId: string }>();
@@ -63,12 +62,8 @@ export function ScreenerDetailContainer() {
       <div className="row-between">
         <div className="row-gap">
           <Link to={backUrl} className="btn btn-secondary btn-sm" style={{ textDecoration: 'none' }}>
-            <ArrowLeft size={14} /> Back to Screener{navState?.fromSearch ? ' (Filters Preserved)' : ''}
+            <ArrowLeft size={14} /> Back to Screener
           </Link>
-          <Badge tone="info">Dynamic Param :instrumentId = {instrumentId}</Badge>
-          <Badge tone={slice.detailOrigin === 'live' ? 'success' : 'warning'}>
-            {slice.detailOrigin === 'live' ? 'LIVE COSMOS DB' : 'OFFLINE SEED'}
-          </Badge>
         </div>
         <div className="row-gap" style={{ gap: 6 }}>
           {['KSPI', 'NVDA', 'AAPL', 'KZBOND', 'IBIT'].map((ticker) => (
@@ -94,7 +89,7 @@ export function ScreenerDetailContainer() {
       )}
 
       {slice.detailStatus === 'loading' && !asset ? (
-        <Card title={`Loading instrument ${instrumentId} via RTK createAsyncThunk...`}>
+        <Card title="Loading instrument...">
           <div className="stack-sm">
             <Skeleton height={36} width="55%" />
             <Skeleton height={120} />
@@ -169,7 +164,7 @@ export function ScreenerDetailContainer() {
           </div>
 
           <div className="grid-2">
-            <Card title="12-Month Price Trajectory (Recharts)">
+            <Card title="12-Month Price Trajectory">
               <div style={{ width: '100%', height: 250 }}>
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={asset.priceHistory}>
@@ -237,7 +232,7 @@ export function ScreenerDetailContainer() {
 
                 <div>
                   <Button size="sm" variant="secondary" onClick={() => dispatch(fetchInstrumentDetailAsync(instrumentId))}>
-                    Re-fetch from Azure API
+                    Refresh
                   </Button>
                 </div>
               </div>

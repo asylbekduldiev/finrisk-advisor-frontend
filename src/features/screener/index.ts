@@ -9,5 +9,4 @@ export {
 export type {
   ScreenerInstrument,
   ScreenerSummaryMetrics,
-  ProfilerSnapshot,
 } from './model/types';

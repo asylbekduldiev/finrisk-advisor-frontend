@@ -38,15 +38,15 @@ export function RiskKpiGridView({
       value: formatCurrency(portfolio.remainingCashUsd),
       detail:
         liveEventsApplied > 0
-          ? `${liveEventsApplied} live domain event(s) synced`
+          ? 'Updated this session'
           : 'Ready for allocation',
       tone: liveEventsApplied > 0 ? ('success' as const) : ('neutral' as const),
-      badge: liveEventsApplied > 0 ? 'Live Sync' : 'Cash Reserve',
+      badge: liveEventsApplied > 0 ? 'Updated' : 'Cash Reserve',
     },
     {
-      label: 'CF Similarity Matrix',
-      value: `${matrixStats.totalInteractionCells} cells`,
-      detail: `Density ${matrixStats.matrixDensityPercent.toFixed(1)}% · ${matrixStats.cachedItemPairs} cached pairs`,
+      label: 'Correlation Coverage',
+      value: `${matrixStats.cachedItemPairs} pairs`,
+      detail: `Density ${matrixStats.matrixDensityPercent.toFixed(1)}% · ${matrixStats.totalInteractionCells} observations`,
       tone: 'info' as const,
       badge: matrixStats.cacheStatus,
     },

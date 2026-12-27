@@ -1,5 +1,4 @@
 import {
-  Profiler,
   Suspense,
   lazy,
   useCallback,
@@ -10,7 +9,7 @@ import {
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import type { ThunkDispatch, UnknownAction } from '@reduxjs/toolkit';
-import { BarChart3, ExternalLink, RefreshCw, Table2, Zap } from 'lucide-react';
+import { BarChart3, RefreshCw, Table2 } from 'lucide-react';
 import {
   Badge,
   Button,
@@ -20,7 +19,6 @@ import {
   useDebounce,
 } from '@shared';
 import { SCREENER_SECTORS } from '../model/generateDataset';
-import { screenerPerfTracker } from '../model/perfTracker';
 import { computeScreenerSummary } from '../model/riskSummary';
 import {
   clearScreenerError,
@@ -50,12 +48,9 @@ function parseMaxRisk(val: string | null): number {
 }
 
 /**
- * Reactive Market & Risk Screener (LO1, LO2, LO3):
- *  - URL Query-String synchronized filters (`?q=...&sector=...&maxRisk=...&sort=...&view=...`)
- *  - Redux Toolkit `createAsyncThunk` with automatic `promise.abort()` cancellation
- *    (eliminating race conditions and stale out-of-order API updates)
- *  - Dynamic detail navigation to `/screener/:instrumentId` preserving filter state
- *  - react-window virtualization + React.memo + useMemo + useCallback + React.lazy Recharts
+ * Production Market & Risk Screener.
+ * Supports URL-synchronized filtering, debounced reactive API queries with
+ * AbortController cancellation, virtualized scrolling, and lazy sector analytics.
  */
 export function ScreenerContainer() {
   const dispatch = useDispatch<AnyDispatch>();
@@ -64,14 +59,12 @@ export function ScreenerContainer() {
   const [searchParams, setSearchParams] = useSearchParams();
   const slice = useSelector(selectScreenerSlice);
 
-  // URL Query-String driven filter state
   const urlQuery = searchParams.get('q') ?? '';
   const sectorFilter = searchParams.get('sector') ?? 'all';
   const maxRisk = parseMaxRisk(searchParams.get('maxRisk'));
   const sortBy = parseSortKey(searchParams.get('sort'));
   const subView: SubView = searchParams.get('view') === 'charts' ? 'charts' : 'grid';
 
-  // Local input buffer synced with URL so typing is 60fps while URL updates cleanly
   const [searchInput, setSearchInput] = useState(urlQuery);
   const [reloadNonce, setReloadNonce] = useState(0);
   const [watchlist, setWatchlist] = useState<Set<string>>(
@@ -80,23 +73,26 @@ export function ScreenerContainer() {
   const [selectedAsset, setSelectedAsset] = useState<ScreenerInstrument | null>(
     null,
   );
-  const [marketPulse, setMarketPulse] = useState(0);
 
-  // Keep input synchronized if user hits browser Back/Forward
   useEffect(() => {
     setSearchInput(urlQuery);
   }, [urlQuery]);
 
   const debouncedQuery = useDebounce(searchInput, 220);
 
-  // Helper to update URL query params cleanly without cluttering default values
   const updateUrlParams = useCallback(
     (patch: Record<string, string | null>, replace = true) => {
       setSearchParams(
         (prev) => {
           const next = new URLSearchParams(prev);
           for (const [k, v] of Object.entries(patch)) {
-            if (!v || v === 'all' || (k === 'maxRisk' && Number(v) >= 0.999) || (k === 'sort' && v === 'predictedRiskScore') || (k === 'view' && v === 'grid')) {
+            if (
+              !v ||
+              v === 'all' ||
+              (k === 'maxRisk' && Number(v) >= 0.999) ||
+              (k === 'sort' && v === 'predictedRiskScore') ||
+              (k === 'view' && v === 'grid')
+            ) {
               next.delete(k);
             } else {
               next.set(k, v);
@@ -110,7 +106,6 @@ export function ScreenerContainer() {
     [setSearchParams],
   );
 
-  // Sync debounced search query into URL query string (?q=...)
   useEffect(() => {
     const trimmed = debouncedQuery.trim();
     if (trimmed !== urlQuery) {
@@ -118,7 +113,6 @@ export function ScreenerContainer() {
     }
   }, [debouncedQuery, urlQuery, updateUrlParams]);
 
-  // Reactive Redux Toolkit async request with automatic cancellation of superseded calls
   useEffect(() => {
     const promise = dispatch(
       fetchScreenerByQuery({
@@ -129,7 +123,6 @@ export function ScreenerContainer() {
       }),
     );
 
-    // switchMap-equivalent cancellation: abort in-flight HTTP request if filters change
     return () => {
       promise.abort();
     };
@@ -143,10 +136,10 @@ export function ScreenerContainer() {
     );
   }, [slice.items, sortBy]);
 
-  const summary = useMemo(() => {
-    screenerPerfTracker.summaryComputations += 1;
-    return computeScreenerSummary(sortedAssets);
-  }, [sortedAssets]);
+  const summary = useMemo(
+    () => computeScreenerSummary(sortedAssets),
+    [sortedAssets],
+  );
 
   const handleToggleWatchlist = useCallback((id: string) => {
     setWatchlist((prev) => {
@@ -157,7 +150,6 @@ export function ScreenerContainer() {
     });
   }, []);
 
-  // Navigates to dynamic route `/screener/:instrumentId` while preserving current URL filters
   const handleInspectAsset = useCallback(
     (asset: ScreenerInstrument) => {
       navigate(`/screener/${encodeURIComponent(asset.ticker)}`, {
@@ -176,23 +168,6 @@ export function ScreenerContainer() {
     setSearchParams({}, { replace: true });
   }, [setSearchParams]);
 
-  const handleProfilerRender = useCallback(
-    (
-      _id: string,
-      _phase: 'mount' | 'update' | 'nested-update',
-      actualDuration: number,
-      baseDuration: number,
-    ) => {
-      screenerPerfTracker.recordCommit(
-        'a2-v2-optimized',
-        actualDuration,
-        baseDuration,
-      );
-    },
-    [],
-  );
-
-  const snap = window.__FINRISK_PERF__;
   const isInitialLoading = slice.status === 'loading' && slice.items.length === 0;
 
   return (
@@ -201,18 +176,19 @@ export function ScreenerContainer() {
         <div>
           <div className="row-gap">
             <h1 style={{ margin: 0, fontSize: 21, letterSpacing: '-0.02em' }}>
-              Reactive Market Screener ({slice.total ? slice.total.toLocaleString() : '2,500'} Instruments)
+              Market &amp; Risk Screener
             </h1>
-            <Badge tone="success">RTK Async + URL Sync</Badge>
-            <Badge tone={slice.origin === 'live' ? 'info' : 'warning'}>
-              {slice.origin === 'live' ? slice.sourceLabel : 'OFFLINE SEED'}
-            </Badge>
-            {slice.status === 'loading' && (
-              <Badge tone="warning">Syncing API...</Badge>
+            {slice.total > 0 && (
+              <Badge tone="info">
+                {slice.total.toLocaleString()} Global Instruments
+              </Badge>
+            )}
+            {slice.status === 'loading' && slice.items.length > 0 && (
+              <Badge tone="warning">Updating...</Badge>
             )}
           </div>
           <p className="muted" style={{ margin: '3px 0 0' }}>
-            Redux Toolkit createAsyncThunk · AbortController race-condition guard · URL Query Filters · react-window
+            Screen equities, ETFs, and sovereign bonds by ensemble risk forecast and risk-adjusted return
           </p>
         </div>
 
@@ -224,7 +200,7 @@ export function ScreenerContainer() {
               onClick={() => updateUrlParams({ view: 'grid' }, false)}
             >
               <Table2 size={13} style={{ verticalAlign: 'middle', marginRight: 5 }} />
-              Virtualized Grid ({sortedAssets.length.toLocaleString()})
+              Instruments ({sortedAssets.length.toLocaleString()})
             </button>
             <button
               type="button"
@@ -232,7 +208,7 @@ export function ScreenerContainer() {
               onClick={() => updateUrlParams({ view: 'charts' }, false)}
             >
               <BarChart3 size={13} style={{ verticalAlign: 'middle', marginRight: 5 }} />
-              Recharts (Lazy)
+              Sector Analytics
             </button>
           </div>
 
@@ -244,65 +220,16 @@ export function ScreenerContainer() {
               setReloadNonce((n) => n + 1);
             }}
             disabled={slice.status === 'loading'}
-            title="Re-dispatch reactive RTK async thunk"
+            title="Refresh market data"
           >
             <RefreshCw size={14} /> Refresh
-          </Button>
-
-          <Button
-            id="btn-market-tick"
-            size="sm"
-            variant="secondary"
-            onClick={() => setMarketPulse((p) => p + 1)}
-          >
-            <Zap size={14} /> Market Pulse (#{marketPulse})
           </Button>
         </div>
       </div>
 
-      {/* Live Reactive Async + React Profiler Telemetry HUD */}
-      <section className="profiler-hud">
-        <div>
-          <div className="profiler-hud-label">RTK Thunk State</div>
-          <div className="profiler-hud-val" style={{ color: 'var(--success-text)', fontSize: 14 }}>
-            {slice.status.toUpperCase()}
-          </div>
-        </div>
-        <div>
-          <div className="profiler-hud-label">Completed / Aborted</div>
-          <div className="profiler-hud-val" style={{ color: 'var(--accent-primary)', fontSize: 15 }}>
-            {slice.completedRequests} / {slice.cancelledRequests}
-          </div>
-        </div>
-        <div>
-          <div className="profiler-hud-label">Last Commit</div>
-          <div className="profiler-hud-val" style={{ color: 'var(--success-text)' }}>
-            {snap ? `${snap.lastActualMs.toFixed(1)} ms` : '—'}
-          </div>
-        </div>
-        <div>
-          <div className="profiler-hud-label">Row Renders</div>
-          <div className="profiler-hud-val" style={{ color: 'var(--success-text)' }}>
-            {screenerPerfTracker.rowRenders.toLocaleString()}
-          </div>
-        </div>
-        <div>
-          <div className="profiler-hud-label">Live DOM Nodes</div>
-          <div className="profiler-hud-val" style={{ color: 'var(--success-text)' }}>
-            {snap ? snap.domNodes.toLocaleString() : '—'}
-          </div>
-        </div>
-        <div>
-          <div className="profiler-hud-label">URL Query</div>
-          <div className="profiler-hud-val mono" style={{ color: 'var(--text-primary)', fontSize: 11.5, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            {location.search || '(default)'}
-          </div>
-        </div>
-      </section>
-
       {slice.status === 'failed' && slice.error && (
         <ErrorBanner
-          title="Reactive Screener API Error"
+          title="Unable to load market data"
           message={slice.error}
           onRetry={() => {
             dispatch(clearScreenerError());
@@ -312,7 +239,7 @@ export function ScreenerContainer() {
       )}
 
       {isInitialLoading ? (
-        <Card title="Loading 2,500 financial instruments via Redux Toolkit createAsyncThunk...">
+        <Card title="Loading market instruments...">
           <div className="stack-sm">
             <Skeleton height={44} />
             <Skeleton height={44} />
@@ -321,7 +248,7 @@ export function ScreenerContainer() {
           </div>
         </Card>
       ) : (
-        <Profiler id="FinRiskScreener" onRender={handleProfilerRender}>
+        <>
           <ScreenerKpiBar summary={summary} watchlistSize={watchlist.size} />
 
           {subView === 'grid' ? (
@@ -332,7 +259,7 @@ export function ScreenerContainer() {
                     id="screener-search"
                     className="input"
                     type="search"
-                    placeholder="Reactive search (?q=...) across 2,500 tickers, names, sectors..."
+                    placeholder="Search by ticker, company, or sector..."
                     value={searchInput}
                     onChange={(e) => setSearchInput(e.target.value)}
                   />
@@ -341,7 +268,7 @@ export function ScreenerContainer() {
                     value={sectorFilter}
                     onChange={(e) => updateUrlParams({ sector: e.target.value }, false)}
                   >
-                    <option value="all">All Sectors (10)</option>
+                    <option value="all">All Sectors</option>
                     {SCREENER_SECTORS.map((s) => (
                       <option key={s} value={s}>
                         {s}
@@ -375,30 +302,6 @@ export function ScreenerContainer() {
                     Reset
                   </Button>
                 </div>
-
-                <div className="row-between" style={{ marginTop: 8, fontSize: 11.5 }}>
-                  <span className="muted">
-                    Click <strong>XAI</strong> on any row to open dynamic route{' '}
-                    <code className="mono">/screener/:instrumentId</code> with preserved filter state.
-                  </span>
-                  <div className="row-gap" style={{ gap: 6 }}>
-                    {['KSPI', 'NVDA', 'KZBOND'].map((t) => (
-                      <button
-                        key={t}
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        style={{ padding: '3px 8px', fontSize: 11 }}
-                        onClick={() =>
-                          navigate(`/screener/${t}`, {
-                            state: { fromSearch: location.search },
-                          })
-                        }
-                      >
-                        <ExternalLink size={11} /> /screener/{t}
-                      </button>
-                    ))}
-                  </div>
-                </div>
               </Card>
 
               <VirtualizedScreenerGrid
@@ -411,16 +314,12 @@ export function ScreenerContainer() {
             </>
           ) : (
             <Suspense
-              fallback={
-                <div className="lazy-fallback">
-                  Loading deferred Recharts Analytics chunk...
-                </div>
-              }
+              fallback={<div className="lazy-fallback">Loading analytics...</div>}
             >
               <LazyScreenerChartsView instruments={sortedAssets} summary={summary} />
             </Suspense>
           )}
-        </Profiler>
+        </>
       )}
 
       {selectedAsset && (
@@ -428,7 +327,7 @@ export function ScreenerContainer() {
           fallback={
             <div className="modal-backdrop">
               <div className="modal-panel">
-                <div className="lazy-fallback">Loading XAI Inspector chunk...</div>
+                <div className="lazy-fallback">Loading instrument details...</div>
               </div>
             </div>
           }

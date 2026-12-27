@@ -68,12 +68,11 @@ export function UnauthorizedPage() {
                 </div>
                 <div>
                   <div className="row-gap">
-                    <h1 style={{ margin: 0, fontSize: 22 }}>403 — Access Restricted by RBAC</h1>
-                    <Badge tone="danger">UNAUTHORIZED ROLE</Badge>
+                    <h1 style={{ margin: 0, fontSize: 22 }}>Access Restricted</h1>
+                    <Badge tone="danger">Insufficient Permissions</Badge>
                   </div>
                   <p className="muted" style={{ margin: '4px 0 0', fontSize: 13 }}>
-                    Route guard <code className="mono">&lt;RequireRole /&gt;</code> blocked navigation to{' '}
-                    <code className="mono">{attemptedPath}</code>.
+                    Your current role does not have permission to access this workspace section.
                   </p>
                 </div>
               </div>
@@ -138,7 +137,7 @@ export function UnauthorizedPage() {
           </div>
         </Card>
 
-        <Card title="FinRisk Role & Permission Matrix">
+        <Card title="Workspace Access Policy">
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.5 }}>
               <thead>

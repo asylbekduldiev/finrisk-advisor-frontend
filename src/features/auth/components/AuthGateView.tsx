@@ -33,7 +33,7 @@ const DEMO_PERSONAS: {
     name: 'Duldiyev Assylbek',
     email: 'duldiyev.assylbek@astanait.edu.kz',
     role: 'admin',
-    scope: 'Full Access + /admin RBAC Console',
+    scope: 'Full platform & administration',
     tolerance: 'moderate',
     budget: '$50,000',
   },
@@ -41,7 +41,7 @@ const DEMO_PERSONAS: {
     name: 'Ali Sadykov',
     email: 'ali.sadyk@finrisk.kz',
     role: 'manager',
-    scope: 'Projects & DataViz (Blocked: /admin)',
+    scope: 'Research mandates & analytics',
     tolerance: 'conservative',
     budget: '$30,000',
   },
@@ -49,7 +49,7 @@ const DEMO_PERSONAS: {
     name: 'Timur Bagdat',
     email: 'timur.bagdat@gmail.com',
     role: 'user',
-    scope: 'Investor View (Blocked: /projects, /admin)',
+    scope: 'Portfolio & market screener',
     tolerance: 'aggressive',
     budget: '$75,000',
   },
@@ -146,11 +146,11 @@ export function AuthGateView({
               <div>
                 <div className="brand-title">FinRisk Advisor</div>
                 <div className="brand-subtitle">
-                  Institutional Risk &amp; Modular SPA v2.0
+                  Institutional Risk Intelligence
                 </div>
               </div>
             </div>
-            <Badge tone="success">Live FastAPI + Azure Cloud</Badge>
+            <Badge tone="success">Enterprise Platform</Badge>
           </div>
 
           <h1 className="auth-hero-title">
@@ -158,10 +158,9 @@ export function AuthGateView({
             <span className="auth-hero-gradient">Intelligence &amp; Analytics</span>
           </h1>
           <p className="muted" style={{ fontSize: 15, maxWidth: 540, margin: 0 }}>
-            Modular React 19 + Redux Toolkit architecture integrating neural
-            ensemble risk forecasting (<strong>LSTM + FinBERT + XGBoost</strong>),
-            collaborative filtering, portfolio due-diligence workflows, and
-            real-time interactive data visualizations.
+            Quantitative portfolio intelligence combining ensemble risk forecasting
+            (<strong>LSTM, FinBERT, XGBoost</strong>), fiduciary risk limits, and
+            institutional due-diligence workflows.
           </p>
 
           <div className="auth-feature-grid">
@@ -217,9 +216,9 @@ export function AuthGateView({
           }}
         >
           <span className="muted">
-            Astana IT University · Advanced Frontend (LO1) &amp; Master&apos;s Thesis
+            © 2026 FinRisk Advisor · Portfolio Risk Management
           </span>
-          <span className="mono muted">5 Vertical Slices · 0 Cycles</span>
+          <span className="mono muted">Role-Based Workspace</span>
         </div>
       </section>
 
@@ -233,8 +232,8 @@ export function AuthGateView({
               </h2>
               <p className="muted" style={{ margin: '3px 0 0', fontSize: 12.5 }}>
                 {mode === 'login'
-                  ? 'Authenticate via FastAPI JWT Bearer token'
-                  : 'Register with fiduciary risk ceiling calibration'}
+                  ? 'Sign in to your investment workspace'
+                  : 'Set up your investor mandate and risk ceiling'}
               </p>
             </div>
             <Lock size={18} color="var(--accent-primary)" />
@@ -402,7 +401,7 @@ export function AuthGateView({
 
             <Button type="submit" disabled={isLoading} style={{ width: '100%' }}>
               {isLoading
-                ? 'Authenticating with FastAPI...'
+                ? 'Signing in...'
                 : mode === 'login'
                   ? 'Sign In to Workspace'
                   : 'Create Account & Enter Workspace'}
@@ -418,7 +417,7 @@ export function AuthGateView({
           >
             <div className="row-between">
               <span className="muted" style={{ fontSize: 11.5 }}>
-                1-Click Seeded Demo Investors (Password123!)
+                Quick Demo Accounts
               </span>
             </div>
             <div className="stack-sm" style={{ gap: 6 }}>

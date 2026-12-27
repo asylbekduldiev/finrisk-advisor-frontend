@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import type { ThunkDispatch, UnknownAction } from '@reduxjs/toolkit';
-import { useNetworkMode, useThemeActions, useThemeState } from '@shared';
+import { useThemeActions, useThemeState } from '@shared';
 import {
   clearReadNotifications,
   fetchNotifications,
@@ -22,7 +22,6 @@ export function NotificationsContainer() {
   );
   const { theme, density } = useThemeState();
   const { setTheme, setDensity } = useThemeActions();
-  const { networkMode, changeNetworkMode } = useNetworkMode();
   const [unreadOnly, setUnreadOnly] = useState(false);
 
   useEffect(() => {
@@ -44,11 +43,9 @@ export function NotificationsContainer() {
       <SettingsPanelView
         theme={theme}
         density={density}
-        networkMode={networkMode}
         preferences={preferences}
         onSetTheme={setTheme}
         onSetDensity={setDensity}
-        onChangeNetworkMode={changeNetworkMode}
         onTogglePreference={(key) => dispatch(togglePreference(key))}
       />
 

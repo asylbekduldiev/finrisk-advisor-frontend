@@ -1,8 +1,8 @@
 {
   "name": "finrisk-advisor-frontend",
   "private": true,
-  "version": "2.0.0",
-  "description": "FinRisk Advisor — Modular React Frontend Architecture (Assignment 1, Advanced Frontend, AITU)",
+  "version": "3.0.0",
+  "description": "FinRisk Advisor — Institutional Financial Risk & Portfolio Intelligence Platform",
   "type": "module",
   "scripts": {
     "dev": "vite",

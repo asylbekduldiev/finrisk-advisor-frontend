@@ -19,7 +19,7 @@ interface DataVizStudioContainerProps {
 }
 
 /**
- * Dedicated Data Visualization Studio container (fulfills Assignment 1 Data Visualization module).
+ * Analytics Studio container for interactive portfolio risk visualizations.
  */
 export function DataVizStudioContainer({
   riskTolerance,
@@ -70,15 +70,13 @@ export function DataVizStudioContainer({
       <div className="row-between">
         <div>
           <h1 style={{ margin: 0, fontSize: 22, letterSpacing: '-0.02em' }}>
-            Data Visualization Studio
+            Risk Analytics Studio
           </h1>
           <p className="muted" style={{ margin: '2px 0 0' }}>
-            Interactive SVG charts for Neural Risk Gating, Efficient Frontier,
-            and Portfolio Sector Exposure
+            Efficient frontier positioning, holding risk limits, and sector exposure
           </p>
         </div>
         <div className="row-gap">
-          <Badge tone="info">Pure SVG · Zero Chart Bloat</Badge>
           <Badge tone={derived.withinCeiling ? 'success' : 'danger'}>
             Portfolio R_pred {portfolio.portfolioRiskScore.toFixed(2)} /{' '}
             {derived.ceiling.toFixed(2)}

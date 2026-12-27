@@ -1,7 +1,5 @@
 export type AsyncStatus = 'idle' | 'loading' | 'succeeded' | 'failed';
 
-export type NetworkMode = 'normal' | 'slow' | 'error';
-
 export type DataOrigin = 'live' | 'fallback';
 
 export type RiskTolerance = 'conservative' | 'moderate' | 'aggressive';
@@ -11,7 +9,7 @@ export type UserRole = 'admin' | 'manager' | 'user';
 export const ROLE_LABELS: Record<UserRole, string> = {
   admin: 'Administrator',
   manager: 'Risk Manager',
-  user: 'Regular Investor',
+  user: 'Investor',
 };
 
 export interface RolePermissionSpec {
@@ -24,51 +22,51 @@ export interface RolePermissionSpec {
 export const RBAC_PERMISSION_MATRIX: RolePermissionSpec[] = [
   {
     route: '/dashboard',
-    label: 'Overview Dashboard',
+    label: 'Portfolio Overview',
     allowedRoles: ['admin', 'manager', 'user'],
-    description: 'Executive portfolio risk KPIs and market summary',
+    description: 'Weighted risk metrics, capital allocation, and portfolio summary',
   },
   {
-    route: '/screener & /screener/:instrumentId',
-    label: 'Reactive Market Screener (2,500)',
+    route: '/screener',
+    label: 'Market Screener',
     allowedRoles: ['admin', 'manager', 'user'],
-    description: 'Debounced URL-synced search, virtualization, and dynamic XAI detail view',
+    description: 'Multi-factor screening across 2,500+ global equities, ETFs, and bonds',
   },
   {
     route: '/recommendations',
-    label: 'Hybrid Recommender',
+    label: 'Investment Recommendations',
     allowedRoles: ['admin', 'manager', 'user'],
-    description: 'Hybrid / IBCF / UBCF risk-bounded recommendations',
+    description: 'Risk-bounded asset discovery tailored to your mandate',
   },
   {
-    route: '/projects & /projects/:projectId',
-    label: 'Research Projects & Kanban',
+    route: '/projects',
+    label: 'Research & Mandates',
     allowedRoles: ['admin', 'manager'],
-    description: 'Institutional due-diligence boards and dynamic project briefs',
+    description: 'Institutional due-diligence boards and portfolio review briefs',
   },
   {
     route: '/visualizations',
-    label: 'Data Visualization Studio',
+    label: 'Analytics Studio',
     allowedRoles: ['admin', 'manager'],
-    description: 'Efficient frontier scatter, XAI breakdown charts, CF matrix stats',
+    description: 'Efficient frontier positioning, holding risk limits, and sector exposure',
   },
   {
     route: '/alerts',
-    label: 'Risk Alerts & Events',
+    label: 'Notifications',
     allowedRoles: ['admin', 'manager', 'user'],
-    description: 'Cross-feature domain event feed and network simulator',
+    description: 'Activity feed, risk alerts, and workspace preferences',
   },
   {
     route: '/profile',
-    label: 'Investor Profile',
+    label: 'Account & Risk Profile',
     allowedRoles: ['admin', 'manager', 'user'],
-    description: 'Personal fiduciary risk ceiling and sector preferences',
+    description: 'Capital budget, risk ceiling, and preferred market sectors',
   },
   {
-    route: '/admin/users & /admin/audit',
-    label: 'RBAC Admin Console',
+    route: '/admin/users',
+    label: 'Workspace Administration',
     allowedRoles: ['admin'],
-    description: 'Role governance, Cosmos DB collection telemetry, security audit',
+    description: 'Member directory, role assignments, and platform overview',
   },
 ];
 

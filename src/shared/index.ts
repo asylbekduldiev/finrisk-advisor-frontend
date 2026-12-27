@@ -17,9 +17,8 @@ export {
   API_BASE_URL,
   httpRequest,
   HttpClientError,
+  isAbortError,
   isSimulatedOrAbortError,
-  setNetworkMode,
-  getNetworkMode,
   getAuthToken,
   setAuthToken,
   delay,
@@ -48,8 +47,6 @@ export {
 } from './context/ThemeContext';
 export type { ThemeMode, DensityMode } from './context/ThemeContext';
 
-export { NetworkProvider, useNetworkMode } from './context/NetworkContext';
-
 export {
   RISK_CEILINGS,
   ROLE_LABELS,
@@ -57,7 +54,6 @@ export {
 } from './types/common';
 export type {
   AsyncStatus,
-  NetworkMode,
   DataOrigin,
   RiskTolerance,
   UserRole,

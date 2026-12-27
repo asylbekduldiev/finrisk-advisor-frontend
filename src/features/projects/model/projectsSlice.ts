@@ -39,9 +39,9 @@ interface WithProjectsState {
 
 export const fetchProjectsWorkspace = createAsyncThunk(
   'projects/fetchWorkspace',
-  async (_, { signal, rejectWithValue }) => {
+  async (_, { rejectWithValue }) => {
     try {
-      return await projectsApi.fetchWorkspace(signal);
+      return await projectsApi.fetchWorkspace();
     } catch (error) {
       return rejectWithValue(
         error instanceof Error
@@ -56,14 +56,13 @@ export const createWorkflowTaskAsync = createAsyncThunk(
   'projects/createTask',
   async (
     input: CreateWorkflowTaskInput,
-    { dispatch, getState, signal, rejectWithValue },
+    { dispatch, getState, rejectWithValue },
   ) => {
     try {
       const state = getState() as WithProjectsState;
       const created = await projectsApi.createTask(
         input,
         state.projects.tasks,
-        signal,
       );
       const project = state.projects.projects.find(
         (p) => p.id === created.projectId,
@@ -91,7 +90,7 @@ export const updateWorkflowTaskStatusAsync = createAsyncThunk(
   'projects/updateTaskStatus',
   async (
     payload: { taskId: string; nextStatus: WorkflowStatus },
-    { dispatch, getState, signal, rejectWithValue },
+    { dispatch, getState, rejectWithValue },
   ) => {
     try {
       const state = getState() as WithProjectsState;
@@ -104,7 +103,6 @@ export const updateWorkflowTaskStatusAsync = createAsyncThunk(
         payload.taskId,
         payload.nextStatus,
         state.projects.tasks,
-        signal,
       );
 
       dispatch(

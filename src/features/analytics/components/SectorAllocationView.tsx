@@ -43,8 +43,8 @@ export function SectorAllocationView({
 
   return (
     <Card
-      title="Portfolio Sector Exposure & CF Engine Telemetry"
-      subtitle="Live holdings allocation + MongoDB interaction matrix sparsity"
+      title="Sector Allocation"
+      subtitle="Capital distribution across active holdings"
     >
       <div className="grid-2" style={{ alignItems: 'center' }}>
         <div
@@ -149,7 +149,7 @@ export function SectorAllocationView({
             }}
             className="row-between"
           >
-            <span className="muted">CF Matrix Sparsity / Avg Rating</span>
+            <span className="muted">Model Coverage / Avg Rating</span>
             <strong className="mono">
               {matrixStats.matrixSparsityPercent.toFixed(1)}% ·{' '}
               {matrixStats.averageEngagementScore.toFixed(2)}★

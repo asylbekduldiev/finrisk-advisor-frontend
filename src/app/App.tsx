@@ -3,7 +3,7 @@ import { Provider as ReduxProvider } from 'react-redux';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AnalyticsDashboardContainer } from '@features/analytics';
 import { AuthGateContainer, AuthProvider, useAuth } from '@features/auth';
-import { NetworkProvider, ThemeProvider } from '@shared';
+import { ThemeProvider } from '@shared';
 import { AppShell } from './AppShell';
 import { RequireAuth, RequireRole } from './router/ProtectedRoute';
 import { UnauthorizedPage } from './router/UnauthorizedPage';
@@ -94,17 +94,16 @@ function DataVizRoute() {
 }
 
 /**
- * Application Composition Root (Assignments 1, 2 & 3).
- * Implements Nested Client-Side Routing, Lazy Feature Routes, Dynamic URL Parameters,
- * Query-String Filter Preservation, and 3-Role RBAC Route Guards (`admin`, `manager`, `user`).
+ * Application Composition Root.
+ * Defines public authentication routes, role-scoped nested layouts,
+ * and lazy-loaded feature modules.
  */
 export function App() {
   return (
     <ReduxProvider store={store}>
       <ThemeProvider>
-        <NetworkProvider>
-          <AuthProvider>
-            <BrowserRouter>
+        <AuthProvider>
+          <BrowserRouter>
               <Routes>
                 {/* Public Authentication Gate */}
                 <Route path="/login" element={<AuthGateContainer />} />
@@ -169,7 +168,6 @@ export function App() {
               </Routes>
             </BrowserRouter>
           </AuthProvider>
-        </NetworkProvider>
       </ThemeProvider>
     </ReduxProvider>
   );

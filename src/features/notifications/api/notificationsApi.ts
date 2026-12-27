@@ -14,8 +14,8 @@ interface ApiInteractionHistoryItem {
 const FALLBACK_ALERTS: NotificationItem[] = [
   {
     id: 'ntf-finrisk-1',
-    title: 'Modular Architecture Verified (LO1)',
-    body: 'Zero circular dependencies and zero cross-feature imports across auth, recommendations, analytics, and notifications.',
+    title: 'Portfolio Risk Guard Active',
+    body: 'All monitored holdings remain within configured fiduciary risk thresholds.',
     sourceFeature: 'system',
     severity: 'success',
     read: false,
@@ -23,8 +23,8 @@ const FALLBACK_ALERTS: NotificationItem[] = [
   },
   {
     id: 'ntf-finrisk-2',
-    title: 'Neural Risk Guard Active (LSTM + FinBERT + XGBoost)',
-    body: 'Conservative risk ceiling (R_pred ≤ 0.28) and Moderate ceiling (≤ 0.58) actively gate high-volatility assets.',
+    title: 'Ensemble Risk Monitoring Enabled',
+    body: 'Conservative (R_pred ≤ 0.28) and Moderate (≤ 0.58) mandates actively screen high-volatility assets.',
     sourceFeature: 'analytics',
     severity: 'warning',
     read: false,
@@ -32,8 +32,8 @@ const FALLBACK_ALERTS: NotificationItem[] = [
   },
   {
     id: 'ntf-finrisk-3',
-    title: 'CF Similarity Matrix Warmed',
-    body: 'Adjusted cosine similarity cache online with sub-millisecond recommendation inference.',
+    title: 'Recommendation Engine Ready',
+    body: 'Risk-adjusted asset rankings and sector benchmarks are synchronized.',
     sourceFeature: 'recommendations',
     severity: 'info',
     read: true,

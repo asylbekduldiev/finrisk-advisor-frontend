@@ -2,7 +2,6 @@ import { useCallback, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import type { ThunkDispatch, UnknownAction } from '@reduxjs/toolkit';
 import {
-  Badge,
   Button,
   Card,
   ErrorBanner,
@@ -38,7 +37,6 @@ export function AnalyticsDashboardContainer({
   const {
     portfolio,
     matrixStats,
-    origin,
     lastSyncedAt,
     liveEventsApplied,
     status,
@@ -69,28 +67,23 @@ export function AnalyticsDashboardContainer({
       <div className="row-between">
         <div>
           <h1 style={{ margin: 0, fontSize: 22, letterSpacing: '-0.02em' }}>
-            Portfolio Risk Analytics &amp; Neural Ensemble Telemetry
+            Portfolio Risk Overview
           </h1>
           <p className="muted" style={{ margin: '2px 0 0' }}>
             {lastSyncedAt
-              ? `Synced ${formatRelativeTime(lastSyncedAt)} · Listening to decoupled domain events`
-              : 'Loading portfolio risk telemetry...'}
+              ? `Updated ${formatRelativeTime(lastSyncedAt)}`
+              : 'Loading portfolio summary...'}
           </p>
         </div>
 
         <div className="row-gap">
-          {origin && (
-            <Badge tone={origin === 'live' ? 'success' : 'warning'}>
-              {origin === 'live' ? 'Live FastAPI' : 'Offline Demo Seed'}
-            </Badge>
-          )}
           <Button
             size="sm"
             variant="secondary"
             disabled={rebuildStatus === 'loading'}
             onClick={handleRebuildCache}
           >
-            {rebuildStatus === 'loading' ? 'Rebuilding...' : 'Rebuild CF Cache'}
+            {rebuildStatus === 'loading' ? 'Recalculating...' : 'Recalculate Models'}
           </Button>
           <Button
             size="sm"

@@ -36,12 +36,9 @@ export function AdminUsersPage() {
 
   return (
     <Card
-      title="User Directory & Live RBAC Role Assignment"
+      title="Workspace Members"
       actions={
         <div className="row-gap">
-          <Badge tone={slice.usersOrigin === 'live' ? 'success' : 'warning'}>
-            {slice.usersOrigin === 'live' ? 'LIVE COSMOS DB' : 'FALLBACK'}
-          </Badge>
           <Button
             size="sm"
             variant="secondary"
@@ -117,9 +114,9 @@ export function AdminUsersPage() {
                         handleRoleChange(u.id, e.target.value as UserRole)
                       }
                     >
-                      <option value="admin">Administrator (Full)</option>
-                      <option value="manager">Risk Manager (Projects &amp; DataViz)</option>
-                      <option value="user">Regular Investor (Standard)</option>
+                      <option value="admin">Administrator</option>
+                      <option value="manager">Risk Manager</option>
+                      <option value="user">Investor</option>
                     </select>
                   </td>
                 </tr>

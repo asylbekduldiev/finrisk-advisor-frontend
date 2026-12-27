@@ -63,9 +63,6 @@ export function RecommendationFeedView({
   searchQuery,
   sectorFilter,
   maxRiskFilter,
-  cacheStatus,
-  executionTimeMs,
-  origin,
   status,
   interactionStatus,
   error,
@@ -92,31 +89,17 @@ export function RecommendationFeedView({
       )}
 
       <Card
-        title="Risk-Aware Investment Recommendations"
+        title="Investment Recommendations"
         subtitle={`${algorithmLabel} · Active Risk Ceiling: R_pred ≤ ${ceiling.toFixed(2)} (${riskTolerance.toUpperCase()})`}
         actions={
-          <>
-            {origin && (
-              <Badge tone={origin === 'live' ? 'success' : 'warning'}>
-                {origin === 'live'
-                  ? 'Live FastAPI + MongoDB'
-                  : 'Offline Demo Seed'}
-              </Badge>
-            )}
-            {executionTimeMs !== null && (
-              <Badge tone="info">
-                {executionTimeMs.toFixed(2)} ms · {cacheStatus}
-              </Badge>
-            )}
-            <Button
-              size="sm"
-              variant="secondary"
-              disabled={status === 'loading'}
-              onClick={onRefresh}
-            >
-              {status === 'loading' ? 'Computing...' : 'Refresh'}
-            </Button>
-          </>
+          <Button
+            size="sm"
+            variant="secondary"
+            disabled={status === 'loading'}
+            onClick={onRefresh}
+          >
+            {status === 'loading' ? 'Updating...' : 'Refresh'}
+          </Button>
         }
       >
         <div className="stack-md">
@@ -125,9 +108,9 @@ export function RecommendationFeedView({
             <div className="row-gap">
               {(
                 [
-                  ['hybrid', 'Hybrid (Neural Risk + CF)'],
-                  ['item-based', 'Item-Based CF (IBCF)'],
-                  ['user-based', 'User-Based CF (UBCF)'],
+                  ['hybrid', 'Hybrid Ensemble'],
+                  ['item-based', 'Similar Assets'],
+                  ['user-based', 'Peer Portfolios'],
                 ] as const
               ).map(([key, label]) => (
                 <Button
@@ -150,7 +133,7 @@ export function RecommendationFeedView({
             <input
               className="input"
               type="search"
-              placeholder="Search ticker, asset, or tag (240ms debounced)..."
+              placeholder="Search by ticker, asset, or theme..."
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
             />
@@ -259,7 +242,7 @@ export function RecommendationFeedView({
                         variant="ghost"
                         onClick={() => onInspectAsset(asset)}
                       >
-                        Inspect XAI →
+                        Risk Breakdown →
                       </Button>
 
                       <div className="row-gap">
@@ -276,7 +259,7 @@ export function RecommendationFeedView({
                           disabled={interactionStatus === 'loading'}
                           onClick={() => onAllocateAsset(asset, 5000)}
                         >
-                          + $5k Portfolio
+                          + Allocate $5,000
                         </Button>
                       </div>
                     </div>

@@ -46,10 +46,8 @@ export function ProjectDetailContainer() {
       <div className="row-between">
         <div className="row-gap">
           <Link to="/projects" className="btn btn-secondary btn-sm" style={{ textDecoration: 'none' }}>
-            <ArrowLeft size={14} /> Back to All Projects
+            <ArrowLeft size={14} /> Back to Research
           </Link>
-          <Badge tone="info">Dynamic Param :projectId = {projectId}</Badge>
-          <Badge tone="warning">MANAGER &amp; ADMIN ONLY</Badge>
         </div>
         <div className="row-gap" style={{ gap: 6 }}>
           {projects.map((p) => (

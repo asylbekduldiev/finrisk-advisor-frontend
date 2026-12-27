@@ -38,8 +38,8 @@ interface VirtualizedScreenerGridProps {
 }
 
 /**
- * a2-v2-optimized: Virtualizes 2,500 rows with react-window FixedSizeList.
- * Keeps live DOM constant (~15 visible rows + 4 overscan).
+ * Virtualizes large financial instrument lists with react-window FixedSizeList,
+ * keeping live DOM node count constant inside the scrollable viewport.
  */
 export const VirtualizedScreenerGrid = memo(function VirtualizedScreenerGrid({
   items,

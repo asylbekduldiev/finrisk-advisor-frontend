@@ -1,18 +1,9 @@
-import type { ApiError, NetworkMode } from '../types/common';
+import type { ApiError } from '../types/common';
 
 export const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000/api/v1';
 
 const TOKEN_STORAGE_KEY = 'finrisk.access_token';
-let currentNetworkMode: NetworkMode = 'normal';
-
-export function setNetworkMode(mode: NetworkMode): void {
-  currentNetworkMode = mode;
-}
-
-export function getNetworkMode(): NetworkMode {
-  return currentNetworkMode;
-}
 
 export function getAuthToken(): string | null {
   try {
@@ -58,19 +49,12 @@ export function delay(ms: number, signal?: AbortSignal): Promise<void> {
 export class HttpClientError extends Error implements ApiError {
   readonly code: string;
   readonly status?: number;
-  readonly isSimulated: boolean;
 
-  constructor(
-    message: string,
-    code = 'HTTP_ERROR',
-    status?: number,
-    isSimulated = false,
-  ) {
+  constructor(message: string, code = 'HTTP_ERROR', status?: number) {
     super(message);
     this.name = 'HttpClientError';
     this.code = code;
     this.status = status;
-    this.isSimulated = isSimulated;
   }
 }
 
@@ -83,9 +67,9 @@ interface RequestOptions {
 }
 
 /**
- * Centralized HTTP client targeting the FinRisk FastAPI backend.
+ * Centralized HTTP client for the FinRisk API.
  * Handles Bearer JWT injection, AbortSignal cancellation, timeouts,
- * normalized error payloads, and runtime network simulation.
+ * and normalized error payloads.
  */
 export async function httpRequest<T>(
   endpoint: string,
@@ -96,22 +80,8 @@ export async function httpRequest<T>(
     method = 'GET',
     body,
     auth = false,
-    timeoutMs = 5000,
+    timeoutMs = 10000,
   } = options;
-
-  if (currentNetworkMode === 'slow') {
-    await delay(1350, signal);
-  }
-
-  if (currentNetworkMode === 'error') {
-    await delay(220, signal);
-    throw new HttpClientError(
-      `Simulated 503 outage on ${method} ${endpoint}. Switch API Sim back to Normal and click Retry.`,
-      'SIMULATED_OUTAGE',
-      503,
-      true,
-    );
-  }
 
   const controller = new AbortController();
   const onParentAbort = () => controller.abort();
@@ -137,7 +107,7 @@ export async function httpRequest<T>(
     });
 
     if (!response.ok) {
-      let detail = `FastAPI returned HTTP ${response.status} for ${endpoint}`;
+      let detail = `Request failed with HTTP ${response.status}`;
       try {
         const parsed = (await response.json()) as { detail?: string };
         if (parsed.detail) detail = parsed.detail;
@@ -154,9 +124,10 @@ export async function httpRequest<T>(
   }
 }
 
-export function isSimulatedOrAbortError(error: unknown): boolean {
-  if (error instanceof HttpClientError && error.isSimulated) return true;
+export function isAbortError(error: unknown): boolean {
   if (error instanceof DOMException && error.name === 'AbortError') return true;
   if (error instanceof Error && error.name === 'AbortError') return true;
   return false;
 }
+
+export const isSimulatedOrAbortError = isAbortError;

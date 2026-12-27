@@ -50,7 +50,7 @@ export function ScreenerChartsView({
 
   return (
     <div className="grid-2">
-      <Card title="Mean Neural Risk Score by Sector" subtitle="Recharts BarChart across 2,500 instruments">
+      <Card title="Mean Neural Risk Score by Sector" subtitle="Average predicted risk score across market sectors">
         <div style={{ height: 250 }}>
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={summary.sectorStats}>

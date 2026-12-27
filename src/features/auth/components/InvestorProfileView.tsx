@@ -138,7 +138,7 @@ export function InvestorProfileView({
     return (
       <Card
         title="FinRisk Investor Authentication"
-        subtitle="Connects to FastAPI JWT endpoints (/api/v1/auth/login & /register) with automatic offline fallback."
+        subtitle="Sign in or create an investor profile to access your portfolio workspace."
         actions={
           <div className="row-gap">
             <Button
@@ -200,9 +200,9 @@ export function InvestorProfileView({
 
             <Button type="submit" disabled={isLoading}>
               {isLoading
-                ? 'Authenticating...'
+                ? 'Signing in...'
                 : authTab === 'login'
-                  ? 'Sign In & Issue JWT'
+                  ? 'Sign In'
                   : 'Create Investor Account'}
             </Button>
           </form>
@@ -215,7 +215,7 @@ export function InvestorProfileView({
             className="stack-sm"
           >
             <span className="muted" style={{ fontSize: 12 }}>
-              Quick-Switch Seeded Risk Personas (Password123!):
+              Quick Demo Accounts:
             </span>
             <div className="row-gap">
               {PERSONAS.map((persona) => (
@@ -241,11 +241,11 @@ export function InvestorProfileView({
   return (
     <div className="grid-sidebar-split">
       <Card
-        title="Active Investor Profile"
-        subtitle="Encapsulated inside AuthContext (Context API)"
+        title="Investor Profile"
+        subtitle="Active account summary and risk tier"
         actions={
           <Badge tone={origin === 'live' ? 'success' : 'warning'}>
-            {origin === 'live' ? 'Live FastAPI JWT' : 'Offline Seed Mode'}
+            {origin === 'live' ? 'Connected' : 'Offline Mode'}
           </Badge>
         }
       >
@@ -290,34 +290,15 @@ export function InvestorProfileView({
             <Badge tone="info">{formatCurrency(user.investmentBudget)}</Badge>
           </div>
 
-          <div className="stack-sm">
-            <span className="muted" style={{ fontSize: 12 }}>
-              Switch Seeded Persona:
-            </span>
-            {PERSONAS.map((p) => (
-              <Button
-                key={p.email}
-                size="sm"
-                variant={user.email === p.email ? 'primary' : 'secondary'}
-                disabled={isLoading}
-                onClick={() =>
-                  onLogin({ email: p.email, password: 'Password123!' })
-                }
-              >
-                {p.label}
-              </Button>
-            ))}
-          </div>
-
           <Button variant="danger" disabled={isLoading} onClick={onLogout}>
-            Sign Out (Clear JWT)
+            Sign Out
           </Button>
         </div>
       </Card>
 
       <Card
-        title="Fiduciary Risk Profile Calibration"
-        subtitle="PUT /api/v1/auth/me/risk-profile · Emits domain/riskProfileUpdated to recalibrate Recommendations, Analytics & Alerts."
+        title="Risk Profile &amp; Mandate Settings"
+        subtitle="Configure your capital budget, risk threshold, and preferred market sectors"
       >
         <div className="stack-md">
           {error && <ErrorBanner message={error} onRetry={onClearError} />}

@@ -44,7 +44,7 @@ export function AdminAuditPage() {
       )}
 
       {slice.auditStatus === 'loading' && !audit ? (
-        <Card title="Loading Azure Cosmos DB Telemetry...">
+        <Card title="Loading platform overview...">
           <div className="stack-sm">
             <Skeleton height={54} />
             <Skeleton height={160} />
@@ -54,43 +54,43 @@ export function AdminAuditPage() {
         <>
           <div className="grid-4">
             <Card>
-              <div className="muted" style={{ fontSize: 11.5 }}>Database Provider</div>
+              <div className="muted" style={{ fontSize: 11.5 }}>Database Engine</div>
               <div style={{ fontSize: 15, fontWeight: 700, marginTop: 4 }}>
                 {audit.database.provider}
               </div>
               <Badge tone={audit.database.mode === 'live-persistent' ? 'success' : 'warning'}>
-                {audit.database.mode}
+                {audit.database.mode === 'live-persistent' ? 'Connected' : 'Fallback'}
               </Badge>
             </Card>
             <Card>
-              <div className="muted" style={{ fontSize: 11.5 }}>screener_instruments</div>
+              <div className="muted" style={{ fontSize: 11.5 }}>Market Universe</div>
               <div className="mono" style={{ fontSize: 24, fontWeight: 800, marginTop: 4, color: 'var(--accent-text)' }}>
                 {audit.collections.screener_instruments.toLocaleString()}
               </div>
-              <div className="muted" style={{ fontSize: 11 }}>Persisted documents</div>
+              <div className="muted" style={{ fontSize: 11 }}>Tracked instruments</div>
             </Card>
             <Card>
-              <div className="muted" style={{ fontSize: 11.5 }}>Registered Users</div>
+              <div className="muted" style={{ fontSize: 11.5 }}>Registered Members</div>
               <div className="mono" style={{ fontSize: 24, fontWeight: 800, marginTop: 4 }}>
                 {audit.collections.users}
               </div>
               <div className="muted" style={{ fontSize: 11 }}>
-                {audit.roleDistribution.admin} admin · {audit.roleDistribution.manager} mgr · {audit.roleDistribution.user} user
+                {audit.roleDistribution.admin} admin · {audit.roleDistribution.manager} mgr · {audit.roleDistribution.user} investor
               </div>
             </Card>
             <Card>
-              <div className="muted" style={{ fontSize: 11.5 }}>CF Interactions &amp; Assets</div>
+              <div className="muted" style={{ fontSize: 11.5 }}>Recorded Activity</div>
               <div className="mono" style={{ fontSize: 24, fontWeight: 800, marginTop: 4 }}>
                 {audit.collections.interactions} / {audit.collections.items}
               </div>
-              <div className="muted" style={{ fontSize: 11 }}>Collaborative filtering store</div>
+              <div className="muted" style={{ fontSize: 11 }}>Portfolio events &amp; core assets</div>
             </Card>
           </div>
         </>
       ) : null}
 
       <Card
-        title="RBAC Route & Permission Specification"
+        title="Workspace Access Policy"
         actions={
           <Button
             size="sm"
@@ -98,7 +98,7 @@ export function AdminAuditPage() {
             onClick={() => dispatch(fetchAdminAuditAsync())}
             disabled={slice.auditStatus === 'loading'}
           >
-            <RefreshCw size={13} /> Refresh Telemetry
+            <RefreshCw size={13} /> Refresh
           </Button>
         }
       >

@@ -44,8 +44,8 @@ export function NotificationFeedView({
 
   return (
     <Card
-      title="Risk & Telemetry Audit Feed"
-      subtitle="Aggregates cross-feature domain events via Redux extraReducers with zero direct feature imports."
+      title="Activity &amp; Risk Alerts"
+      subtitle="Portfolio allocations, risk limit updates, and research workflow events"
       actions={
         <>
           <Button
@@ -83,7 +83,7 @@ export function NotificationFeedView({
         ) : visibleItems.length === 0 ? (
           <EmptyState
             title="No unread risk alerts"
-            description="Allocate an asset, submit a rating, rebuild the CF cache, or update your Risk Tolerance to see real-time decoupled alerts appear."
+            description="Allocate capital, rate an asset, recalculate models, or update your risk threshold to see new activity here."
           />
         ) : (
           visibleItems.map((item) => (

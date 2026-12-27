@@ -29,7 +29,7 @@ export function ScreenerXaiModal({ asset, onClose }: ScreenerXaiModalProps) {
   ];
 
   return (
-    <Modal open title={`${asset.ticker} — ${asset.name} (XAI Deep Dive)`} onClose={onClose}>
+    <Modal open title={`${asset.ticker} — ${asset.name}`} onClose={onClose}>
       <div className="stack-md">
         <div className="row-between">
           <div className="row-gap">

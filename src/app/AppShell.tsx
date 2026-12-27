@@ -5,11 +5,10 @@ import {
   BarChart3,
   Bell,
   FolderKanban,
-  Lock,
   LogOut,
   Moon,
-  ShieldCheck,
   ShieldAlert,
+  ShieldCheck,
   Sparkles,
   Sun,
   Table2,
@@ -35,11 +34,9 @@ import {
   ROLE_LABELS,
   formatCurrency,
   getInitials,
-  useNetworkMode,
   useOnlineStatus,
   useThemeActions,
   useThemeState,
-  type NetworkMode,
   type UserRole,
 } from '@shared';
 import { useAppDispatch, useAppSelector } from './store/hooks';
@@ -56,74 +53,73 @@ interface NavEntry {
 function resolveRouteHeader(pathname: string): { label: string; subtitle: string } {
   if (pathname.startsWith('/screener/')) {
     return {
-      label: 'Instrument Risk Inspector (Dynamic Route)',
-      subtitle: 'Dynamic :instrumentId param · Redux Toolkit createAsyncThunk · LSTM + FinBERT + XGBoost XAI',
+      label: 'Instrument Details',
+      subtitle: 'Risk attribution, historical price trajectory, and valuation metrics',
     };
   }
   if (pathname.startsWith('/screener')) {
     return {
-      label: 'Reactive Market & Risk Screener',
-      subtitle: 'URL Query-String Filters · RTK AbortController Cancellation · 2,500 Cosmos DB Instruments',
+      label: 'Market Screener',
+      subtitle: 'Multi-factor screening across global equities, ETFs, and sovereign bonds',
     };
   }
   if (pathname.startsWith('/recommendations')) {
     return {
-      label: 'Risk-Aware Hybrid Recommender',
-      subtitle: 'Hybrid / IBCF / UBCF Collaborative Filtering · Fiduciary Risk Gating',
+      label: 'Recommendations',
+      subtitle: 'Risk-bounded investment ideas aligned with your portfolio mandate',
     };
   }
   if (pathname.startsWith('/projects/')) {
     return {
-      label: 'Research Project Brief (Dynamic Route)',
-      subtitle: 'Dynamic :projectId param · Manager & Administrator Protected Route',
+      label: 'Research Mandate',
+      subtitle: 'Due-diligence checklist and linked instrument coverage',
     };
   }
   if (pathname.startsWith('/projects')) {
     return {
-      label: 'Investment Research Projects & Kanban',
-      subtitle: 'Protected Manager/Admin Route · Due-Diligence Workflow synced via domainEvents',
+      label: 'Research & Tasks',
+      subtitle: 'Investment due-diligence pipeline and portfolio review workflow',
     };
   }
   if (pathname.startsWith('/visualizations')) {
     return {
-      label: 'Data Visualization Studio',
-      subtitle: 'Protected Manager/Admin Route · Efficient Frontier · Risk Ceiling Bars · Sector Donut',
+      label: 'Analytics Studio',
+      subtitle: 'Efficient frontier positioning, holding risk limits, and sector exposure',
     };
   }
   if (pathname.startsWith('/admin/audit')) {
     return {
-      label: 'Cosmos DB & RBAC Security Audit',
-      subtitle: 'Administrator-Only Nested Route (/admin/audit) · Live Collection Telemetry',
+      label: 'Platform & Access Policy',
+      subtitle: 'Database health overview and workspace role permissions',
     };
   }
   if (pathname.startsWith('/admin')) {
     return {
-      label: 'RBAC User & Role Governance',
-      subtitle: 'Administrator-Only Nested Route (/admin/users) · Persistent Azure Cosmos DB Roles',
+      label: 'Administration',
+      subtitle: 'Manage workspace members and role assignments',
     };
   }
   if (pathname.startsWith('/alerts')) {
     return {
-      label: 'Notifications & Telemetry Settings',
-      subtitle: 'Decoupled extraReducers Audit Feed · Split Context Theme & API Simulator',
+      label: 'Notifications',
+      subtitle: 'Activity feed, risk alerts, and workspace preferences',
     };
   }
   if (pathname.startsWith('/profile')) {
     return {
-      label: 'Auth & Investor Profile',
-      subtitle: 'FastAPI JWT Session · RBAC Role Claim · Fiduciary Risk Calibration',
+      label: 'Account & Risk',
+      subtitle: 'Manage investor mandate, risk ceiling, and preferred sectors',
     };
   }
   return {
-    label: 'Executive Risk Dashboard',
-    subtitle: 'Weighted Portfolio Risk R_pred · Azure Cosmos DB Live Workspace · Nested Router v3.0',
+    label: 'Portfolio Overview',
+    subtitle: 'Executive summary of portfolio risk, allocation, and model status',
   };
 }
 
 /**
- * Shared Nested Layout Shell (`/` parent route rendering child routes via `<Outlet />`).
- * Displays role-aware sidebar navigation with visual lock indicators on restricted
- * routes so RBAC route guards (`<RequireRole />`) can be verified directly.
+ * Shared Authenticated Workspace Layout (`/` parent route).
+ * Sidebar entries are filtered strictly to routes allowed for the active role.
  */
 export function AppShell() {
   const dispatch = useAppDispatch();
@@ -136,7 +132,6 @@ export function AppShell() {
   const { user, logout } = useAuth();
   const { theme } = useThemeState();
   const { toggleTheme } = useThemeActions();
-  const { networkMode, changeNetworkMode } = useNetworkMode();
   const isOnline = useOnlineStatus();
 
   const userRole: UserRole = user?.role ?? 'user';
@@ -159,72 +154,72 @@ export function AppShell() {
     };
   }, [dispatch, riskTolerance, investmentBudget, userRole]);
 
-  const primaryNav: NavEntry[] = [
-    {
-      to: '/dashboard',
-      label: 'Dashboard',
-      icon: BarChart3,
-      allowedRoles: ['admin', 'manager', 'user'],
-    },
-    {
-      to: '/recommendations',
-      label: 'Recommender',
-      icon: Sparkles,
-      allowedRoles: ['admin', 'manager', 'user'],
-      badge: recommendationsCount > 0 ? recommendationsCount : undefined,
-      badgeTone: 'neutral',
-    },
-    {
-      to: '/screener',
-      label: 'Market Screener',
-      icon: Table2,
-      allowedRoles: ['admin', 'manager', 'user'],
-      badge: '2.5k',
-      badgeTone: 'info',
-    },
-    {
-      to: '/projects',
-      label: 'Projects & Tasks',
-      icon: FolderKanban,
-      allowedRoles: ['admin', 'manager'],
-      badge:
-        workflowSummary.total > 0 && (userRole === 'admin' || userRole === 'manager')
-          ? `${workflowSummary.done}/${workflowSummary.total}`
-          : undefined,
-      badgeTone: 'success',
-    },
-    {
-      to: '/visualizations',
-      label: 'Visualizations',
-      icon: Activity,
-      allowedRoles: ['admin', 'manager'],
-    },
-  ];
+  const primaryNav: NavEntry[] = (
+    [
+      {
+        to: '/dashboard',
+        label: 'Overview',
+        icon: BarChart3,
+        allowedRoles: ['admin', 'manager', 'user'],
+      },
+      {
+        to: '/recommendations',
+        label: 'Recommendations',
+        icon: Sparkles,
+        allowedRoles: ['admin', 'manager', 'user'],
+        badge: recommendationsCount > 0 ? recommendationsCount : undefined,
+        badgeTone: 'neutral',
+      },
+      {
+        to: '/screener',
+        label: 'Market Screener',
+        icon: Table2,
+        allowedRoles: ['admin', 'manager', 'user'],
+      },
+      {
+        to: '/projects',
+        label: 'Research & Tasks',
+        icon: FolderKanban,
+        allowedRoles: ['admin', 'manager'],
+        badge:
+          workflowSummary.total > 0
+            ? `${workflowSummary.done}/${workflowSummary.total}`
+            : undefined,
+        badgeTone: 'success',
+      },
+      {
+        to: '/visualizations',
+        label: 'Analytics Studio',
+        icon: Activity,
+        allowedRoles: ['admin', 'manager'],
+      },
+    ] as NavEntry[]
+  ).filter((item) => item.allowedRoles.includes(userRole));
 
-  const workspaceNav: NavEntry[] = [
-    {
-      to: '/alerts',
-      label: 'Alerts & Settings',
-      icon: Bell,
-      allowedRoles: ['admin', 'manager', 'user'],
-      badge: unreadCount > 0 ? unreadCount : undefined,
-      badgeTone: 'info',
-    },
-    {
-      to: '/profile',
-      label: 'Auth & Profile',
-      icon: UserCircle2,
-      allowedRoles: ['admin', 'manager', 'user'],
-    },
-    {
-      to: '/admin/users',
-      label: 'RBAC Admin Console',
-      icon: ShieldAlert,
-      allowedRoles: ['admin'],
-      badge: userRole === 'admin' ? 'Admin' : undefined,
-      badgeTone: 'danger',
-    },
-  ];
+  const workspaceNav: NavEntry[] = (
+    [
+      {
+        to: '/alerts',
+        label: 'Notifications',
+        icon: Bell,
+        allowedRoles: ['admin', 'manager', 'user'],
+        badge: unreadCount > 0 ? unreadCount : undefined,
+        badgeTone: 'info',
+      },
+      {
+        to: '/profile',
+        label: 'Account & Risk',
+        icon: UserCircle2,
+        allowedRoles: ['admin', 'manager', 'user'],
+      },
+      {
+        to: '/admin/users',
+        label: 'Administration',
+        icon: ShieldAlert,
+        allowedRoles: ['admin'],
+      },
+    ] as NavEntry[]
+  ).filter((item) => item.allowedRoles.includes(userRole));
 
   const activeMeta = resolveRouteHeader(location.pathname);
   const ceiling = RISK_CEILINGS[riskTolerance];
@@ -236,33 +231,20 @@ export function AppShell() {
 
   const renderNavItem = (item: NavEntry) => {
     const Icon = item.icon;
-    const isAllowed = item.allowedRoles.includes(userRole);
     return (
       <NavLink
         key={item.to}
         to={item.to}
         className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
-        style={{
-          textDecoration: 'none',
-          opacity: isAllowed ? 1 : 0.62,
-        }}
-        title={
-          isAllowed
-            ? item.label
-            : `Restricted to ${item.allowedRoles.join(' / ')} — click to verify 403 RBAC guard`
-        }
+        style={{ textDecoration: 'none' }}
       >
         <span className="nav-item-left">
           <Icon size={16} />
           <span>{item.label}</span>
         </span>
-        {!isAllowed ? (
-          <Badge tone="danger">
-            <Lock size={10} /> RBAC
-          </Badge>
-        ) : item.badge !== undefined ? (
+        {item.badge !== undefined && (
           <Badge tone={item.badgeTone ?? 'neutral'}>{item.badge}</Badge>
-        ) : null}
+        )}
       </NavLink>
     );
   };
@@ -276,20 +258,20 @@ export function AppShell() {
           </div>
           <div>
             <div className="brand-title">FinRisk Advisor</div>
-            <div className="brand-subtitle">Modular SPA · v3.0 RBAC</div>
+            <div className="brand-subtitle">Risk Intelligence</div>
           </div>
         </div>
 
         <div>
-          <div className="nav-section-label">Analytics &amp; Delivery</div>
-          <nav className="nav-list" aria-label="Core Modules">
+          <div className="nav-section-label">Workspace</div>
+          <nav className="nav-list" aria-label="Primary Navigation">
             {primaryNav.map(renderNavItem)}
           </nav>
         </div>
 
         <div>
-          <div className="nav-section-label">Account &amp; Governance</div>
-          <nav className="nav-list" aria-label="Account Modules">
+          <div className="nav-section-label">Account</div>
+          <nav className="nav-list" aria-label="Account Navigation">
             {workspaceNav.map(renderNavItem)}
           </nav>
         </div>
@@ -297,7 +279,7 @@ export function AppShell() {
         <div className="sidebar-footer">
           <div className="row-between">
             <span className="muted" style={{ fontSize: 11.5 }}>
-              Active RBAC Role
+              Role
             </span>
             <Badge
               tone={
@@ -315,7 +297,7 @@ export function AppShell() {
           <div className="stack-sm" style={{ gap: 6 }}>
             <div className="row-between">
               <span className="muted" style={{ fontSize: 11.5 }}>
-                Fiduciary Ceiling
+                Risk Limit
               </span>
               <Badge
                 tone={
@@ -339,7 +321,7 @@ export function AppShell() {
 
           <div className="row-between">
             <span className="muted" style={{ fontSize: 11.5 }}>
-              Connection
+              Status
             </span>
             <Badge tone={isOnline ? 'success' : 'danger'}>
               {isOnline ? <Wifi size={11} /> : <WifiOff size={11} />}
@@ -398,14 +380,8 @@ export function AppShell() {
       <div className="app-main">
         <header className="app-header">
           <div>
-            <div className="row-gap" style={{ gap: 8 }}>
-              <span style={{ fontWeight: 700, fontSize: 15.5 }}>
-                {activeMeta.label}
-              </span>
-              <code className="mono muted" style={{ fontSize: 11 }}>
-                {location.pathname}
-                {location.search}
-              </code>
+            <div style={{ fontWeight: 700, fontSize: 15.5 }}>
+              {activeMeta.label}
             </div>
             <div className="muted" style={{ fontSize: 12 }}>
               {activeMeta.subtitle}
@@ -413,26 +389,6 @@ export function AppShell() {
           </div>
 
           <div className="row-gap">
-            <label
-              className="row-gap"
-              style={{ fontSize: 12, color: 'var(--text-muted)' }}
-            >
-              <span>API Sim:</span>
-              <select
-                className="select"
-                style={{ width: 'auto', padding: '5px 9px', fontSize: 12 }}
-                value={networkMode}
-                onChange={(e) =>
-                  changeNetworkMode(e.target.value as NetworkMode)
-                }
-                aria-label="Network Simulation Mode"
-              >
-                <option value="normal">Normal</option>
-                <option value="slow">Slow (1.35s)</option>
-                <option value="error">Error (503)</option>
-              </select>
-            </label>
-
             <Button
               variant="secondary"
               size="sm"
@@ -447,7 +403,7 @@ export function AppShell() {
               variant="ghost"
               size="sm"
               onClick={handleLogout}
-              title="Sign Out to Auth Gate"
+              title="Sign Out"
             >
               <LogOut size={14} />
               Sign Out
@@ -456,13 +412,7 @@ export function AppShell() {
         </header>
 
         <main className="app-content">
-          <Suspense
-            fallback={
-              <div className="lazy-fallback">
-                Loading deferred feature route chunk...
-              </div>
-            }
-          >
+          <Suspense fallback={<div className="lazy-fallback">Loading...</div>}>
             <Outlet />
           </Suspense>
         </main>

@@ -118,10 +118,9 @@ export function ProjectsBoardView({
                 <Link
                   to={`/projects/${project.id}`}
                   onClick={(e) => e.stopPropagation()}
-                  className="mono"
-                  style={{ fontSize: 11.5, color: 'var(--accent-text)', textDecoration: 'none', fontWeight: 600 }}
+                  style={{ fontSize: 12, color: 'var(--accent-text)', textDecoration: 'none', fontWeight: 600 }}
                 >
-                  Open Brief (/projects/{project.id}) →
+                  Open Mandate →
                 </Link>
               </div>
             </button>
@@ -130,8 +129,8 @@ export function ProjectsBoardView({
       </div>
 
       <Card
-        title="Portfolio Research & Risk Review Board"
-        subtitle="Encapsulated Projects/Tasks slice · Mutations emit decoupled domainEvents to Analytics & Alerts."
+        title="Portfolio Research &amp; Review Board"
+        subtitle="Manage investment due-diligence mandates and portfolio review tasks"
         actions={
           <>
             {selectedProjectId !== 'all' && (

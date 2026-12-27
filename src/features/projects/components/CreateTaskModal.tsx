@@ -123,9 +123,7 @@ export function CreateTaskModal({
         </div>
 
         <div className="row-between" style={{ marginTop: 4 }}>
-          <span className="muted" style={{ fontSize: 12 }}>
-            Emits domain/workflowTaskCreated to Analytics &amp; Alerts
-          </span>
+          <span />
           <div className="row-gap">
             <Button variant="secondary" onClick={onClose}>
               Cancel
