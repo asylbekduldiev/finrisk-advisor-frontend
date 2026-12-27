@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import {
   Badge,
   Button,
@@ -112,6 +113,16 @@ export function ProjectsBoardView({
               </div>
               <div className="muted" style={{ fontSize: 12 }}>
                 {project.objective}
+              </div>
+              <div style={{ marginTop: 10 }}>
+                <Link
+                  to={`/projects/${project.id}`}
+                  onClick={(e) => e.stopPropagation()}
+                  className="mono"
+                  style={{ fontSize: 11.5, color: 'var(--accent-text)', textDecoration: 'none', fontWeight: 600 }}
+                >
+                  Open Brief (/projects/{project.id}) →
+                </Link>
               </div>
             </button>
           );

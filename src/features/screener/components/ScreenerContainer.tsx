@@ -7,7 +7,10 @@ import {
   useMemo,
   useState,
 } from 'react';
-import { BarChart3, RefreshCw, Table2, Zap } from 'lucide-react';
+import { useDispatch, useSelector } from 'react-redux';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import type { ThunkDispatch, UnknownAction } from '@reduxjs/toolkit';
+import { BarChart3, ExternalLink, RefreshCw, Table2, Zap } from 'lucide-react';
 import {
   Badge,
   Button,
@@ -15,43 +18,62 @@ import {
   ErrorBanner,
   Skeleton,
   useDebounce,
-  type DataOrigin,
 } from '@shared';
-import { fetchScreenerInstruments } from '../api/screenerApi';
 import { SCREENER_SECTORS } from '../model/generateDataset';
 import { screenerPerfTracker } from '../model/perfTracker';
 import { computeScreenerSummary } from '../model/riskSummary';
+import {
+  clearScreenerError,
+  fetchScreenerByQuery,
+  selectScreenerSlice,
+} from '../model/screenerSlice';
 import type { ScreenerInstrument } from '../model/types';
 import { ScreenerKpiBar } from './ScreenerKpiBar';
 import { VirtualizedScreenerGrid } from './VirtualizedScreenerGrid';
 
-// a2-v2-optimized: Route/View & Modal lazy loading isolates ~454 KB of Recharts off critical path
 const LazyScreenerChartsView = lazy(() => import('./ScreenerChartsView'));
 const LazyScreenerXaiModal = lazy(() => import('./ScreenerXaiModal'));
 
 type SortKey = 'predictedRiskScore' | 'sharpeRatio' | 'price' | 'changePct';
 type SubView = 'grid' | 'charts';
+type AnyDispatch = ThunkDispatch<unknown, unknown, UnknownAction>;
+
+function parseSortKey(val: string | null): SortKey {
+  if (val === 'sharpeRatio' || val === 'price' || val === 'changePct') return val;
+  return 'predictedRiskScore';
+}
+
+function parseMaxRisk(val: string | null): number {
+  const num = Number(val);
+  if (Number.isFinite(num) && num >= 0.15 && num <= 1.0) return num;
+  return 1.0;
+}
 
 /**
- * a2-v2-optimized Market Screener (LO3):
- *  - react-window FixedSizeList virtualization
- *  - React.memo on ScreenerRowView, VirtualizedScreenerGrid, ScreenerKpiBar
- *  - useMemo on filter/sort & 24-step Monte Carlo stress summary
- *  - useCallback stabilized callbacks + shared useDebounce(180ms)
- *  - React.lazy + Suspense for Recharts Charts sub-view & XAI Modal
+ * Reactive Market & Risk Screener (LO1, LO2, LO3):
+ *  - URL Query-String synchronized filters (`?q=...&sector=...&maxRisk=...&sort=...&view=...`)
+ *  - Redux Toolkit `createAsyncThunk` with automatic `promise.abort()` cancellation
+ *    (eliminating race conditions and stale out-of-order API updates)
+ *  - Dynamic detail navigation to `/screener/:instrumentId` preserving filter state
+ *  - react-window virtualization + React.memo + useMemo + useCallback + React.lazy Recharts
  */
 export function ScreenerContainer() {
-  const [instruments, setInstruments] = useState<ScreenerInstrument[]>([]);
-  const [loadStatus, setLoadStatus] = useState<'loading' | 'ready' | 'error'>('loading');
-  const [loadError, setLoadError] = useState<string | null>(null);
-  const [dataOrigin, setDataOrigin] = useState<DataOrigin>('live');
-  const [reloadNonce, setReloadNonce] = useState(0);
+  const dispatch = useDispatch<AnyDispatch>();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const slice = useSelector(selectScreenerSlice);
 
-  const [subView, setSubView] = useState<SubView>('grid');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [sectorFilter, setSectorFilter] = useState('all');
-  const [maxRisk, setMaxRisk] = useState(1.0);
-  const [sortBy, setSortBy] = useState<SortKey>('predictedRiskScore');
+  // URL Query-String driven filter state
+  const urlQuery = searchParams.get('q') ?? '';
+  const sectorFilter = searchParams.get('sector') ?? 'all';
+  const maxRisk = parseMaxRisk(searchParams.get('maxRisk'));
+  const sortBy = parseSortKey(searchParams.get('sort'));
+  const subView: SubView = searchParams.get('view') === 'charts' ? 'charts' : 'grid';
+
+  // Local input buffer synced with URL so typing is 60fps while URL updates cleanly
+  const [searchInput, setSearchInput] = useState(urlQuery);
+  const [reloadNonce, setReloadNonce] = useState(0);
   const [watchlist, setWatchlist] = useState<Set<string>>(
     () => new Set(['inst-0001', 'inst-0003']),
   );
@@ -60,59 +82,71 @@ export function ScreenerContainer() {
   );
   const [marketPulse, setMarketPulse] = useState(0);
 
+  // Keep input synchronized if user hits browser Back/Forward
   useEffect(() => {
-    const controller = new AbortController();
-    let active = true;
+    setSearchInput(urlQuery);
+  }, [urlQuery]);
 
-    setLoadStatus('loading');
-    setLoadError(null);
+  const debouncedQuery = useDebounce(searchInput, 220);
 
-    fetchScreenerInstruments(controller.signal, reloadNonce > 0)
-      .then((res) => {
-        if (!active) return;
-        setInstruments(res.items);
-        setDataOrigin(res.origin);
-        setLoadStatus('ready');
-      })
-      .catch((err: unknown) => {
-        if (!active || controller.signal.aborted) return;
-        const message =
-          err instanceof Error ? err.message : 'Failed to load screener instruments';
-        setLoadError(message);
-        setLoadStatus('error');
-      });
+  // Helper to update URL query params cleanly without cluttering default values
+  const updateUrlParams = useCallback(
+    (patch: Record<string, string | null>, replace = true) => {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          for (const [k, v] of Object.entries(patch)) {
+            if (!v || v === 'all' || (k === 'maxRisk' && Number(v) >= 0.999) || (k === 'sort' && v === 'predictedRiskScore') || (k === 'view' && v === 'grid')) {
+              next.delete(k);
+            } else {
+              next.set(k, v);
+            }
+          }
+          return next;
+        },
+        { replace },
+      );
+    },
+    [setSearchParams],
+  );
 
+  // Sync debounced search query into URL query string (?q=...)
+  useEffect(() => {
+    const trimmed = debouncedQuery.trim();
+    if (trimmed !== urlQuery) {
+      updateUrlParams({ q: trimmed || null }, true);
+    }
+  }, [debouncedQuery, urlQuery, updateUrlParams]);
+
+  // Reactive Redux Toolkit async request with automatic cancellation of superseded calls
+  useEffect(() => {
+    const promise = dispatch(
+      fetchScreenerByQuery({
+        q: debouncedQuery,
+        sector: sectorFilter,
+        maxRisk,
+        limit: 2500,
+      }),
+    );
+
+    // switchMap-equivalent cancellation: abort in-flight HTTP request if filters change
     return () => {
-      active = false;
-      controller.abort();
+      promise.abort();
     };
-  }, [reloadNonce]);
+  }, [dispatch, debouncedQuery, sectorFilter, maxRisk, reloadNonce]);
 
-  const debouncedQuery = useDebounce(searchQuery, 180);
-
-  const filteredAssets = useMemo(() => {
-    const q = debouncedQuery.trim().toLowerCase();
-    return instruments.filter((item) => {
-      const matchesSector =
-        sectorFilter === 'all' || item.sector === sectorFilter;
-      const matchesRisk = item.predictedRiskScore <= maxRisk + 0.001;
-      const matchesQuery =
-        q.length === 0 ||
-        item.ticker.toLowerCase().includes(q) ||
-        item.name.toLowerCase().includes(q) ||
-        item.sector.toLowerCase().includes(q);
-      return matchesSector && matchesRisk && matchesQuery;
-    }).sort((a, b) =>
+  const sortedAssets = useMemo(() => {
+    return [...slice.items].sort((a, b) =>
       sortBy === 'sharpeRatio' || sortBy === 'changePct'
         ? b[sortBy] - a[sortBy]
         : a[sortBy] - b[sortBy],
     );
-  }, [instruments, debouncedQuery, sectorFilter, maxRisk, sortBy]);
+  }, [slice.items, sortBy]);
 
   const summary = useMemo(() => {
     screenerPerfTracker.summaryComputations += 1;
-    return computeScreenerSummary(filteredAssets);
-  }, [filteredAssets]);
+    return computeScreenerSummary(sortedAssets);
+  }, [sortedAssets]);
 
   const handleToggleWatchlist = useCallback((id: string) => {
     setWatchlist((prev) => {
@@ -123,19 +157,24 @@ export function ScreenerContainer() {
     });
   }, []);
 
-  const handleInspectAsset = useCallback((asset: ScreenerInstrument) => {
-    setSelectedAsset(asset);
-  }, []);
+  // Navigates to dynamic route `/screener/:instrumentId` while preserving current URL filters
+  const handleInspectAsset = useCallback(
+    (asset: ScreenerInstrument) => {
+      navigate(`/screener/${encodeURIComponent(asset.ticker)}`, {
+        state: { fromSearch: location.search, assetPreview: asset },
+      });
+    },
+    [navigate, location.search],
+  );
 
   const handleCloseModal = useCallback(() => {
     setSelectedAsset(null);
   }, []);
 
   const handleResetFilters = useCallback(() => {
-    setSearchQuery('');
-    setSectorFilter('all');
-    setMaxRisk(1.0);
-  }, []);
+    setSearchInput('');
+    setSearchParams({}, { replace: true });
+  }, [setSearchParams]);
 
   const handleProfilerRender = useCallback(
     (
@@ -154,6 +193,7 @@ export function ScreenerContainer() {
   );
 
   const snap = window.__FINRISK_PERF__;
+  const isInitialLoading = slice.status === 'loading' && slice.items.length === 0;
 
   return (
     <div className="stack-md">
@@ -161,17 +201,18 @@ export function ScreenerContainer() {
         <div>
           <div className="row-gap">
             <h1 style={{ margin: 0, fontSize: 21, letterSpacing: '-0.02em' }}>
-              Market &amp; Risk Screener ({instruments.length ? instruments.length.toLocaleString() : '2,500'} Instruments)
+              Reactive Market Screener ({slice.total ? slice.total.toLocaleString() : '2,500'} Instruments)
             </h1>
-            <Badge tone="success">v2 — OPTIMIZED</Badge>
-            {loadStatus === 'ready' && (
-              <Badge tone={dataOrigin === 'live' ? 'info' : 'warning'}>
-                {dataOrigin === 'live' ? 'LIVE FASTAPI' : 'OFFLINE SEED'}
-              </Badge>
+            <Badge tone="success">RTK Async + URL Sync</Badge>
+            <Badge tone={slice.origin === 'live' ? 'info' : 'warning'}>
+              {slice.origin === 'live' ? slice.sourceLabel : 'OFFLINE SEED'}
+            </Badge>
+            {slice.status === 'loading' && (
+              <Badge tone="warning">Syncing API...</Badge>
             )}
           </div>
           <p className="muted" style={{ margin: '3px 0 0' }}>
-            FastAPI + MongoDB backend · react-window virtualization · React.memo · useMemo · React.lazy Recharts
+            Redux Toolkit createAsyncThunk · AbortController race-condition guard · URL Query Filters · react-window
           </p>
         </div>
 
@@ -180,15 +221,15 @@ export function ScreenerContainer() {
             <button
               type="button"
               className={`segmented-btn ${subView === 'grid' ? 'active' : ''}`}
-              onClick={() => setSubView('grid')}
+              onClick={() => updateUrlParams({ view: 'grid' }, false)}
             >
               <Table2 size={13} style={{ verticalAlign: 'middle', marginRight: 5 }} />
-              Virtualized Grid (2,500)
+              Virtualized Grid ({sortedAssets.length.toLocaleString()})
             </button>
             <button
               type="button"
               className={`segmented-btn ${subView === 'charts' ? 'active' : ''}`}
-              onClick={() => setSubView('charts')}
+              onClick={() => updateUrlParams({ view: 'charts' }, false)}
             >
               <BarChart3 size={13} style={{ verticalAlign: 'middle', marginRight: 5 }} />
               Recharts (Lazy)
@@ -198,11 +239,14 @@ export function ScreenerContainer() {
           <Button
             size="sm"
             variant="secondary"
-            onClick={() => setReloadNonce((n) => n + 1)}
-            disabled={loadStatus === 'loading'}
-            title="Refetch 2,500 instruments from FastAPI"
+            onClick={() => {
+              dispatch(clearScreenerError());
+              setReloadNonce((n) => n + 1);
+            }}
+            disabled={slice.status === 'loading'}
+            title="Re-dispatch reactive RTK async thunk"
           >
-            <RefreshCw size={14} /> Refresh API
+            <RefreshCw size={14} /> Refresh
           </Button>
 
           <Button
@@ -216,24 +260,24 @@ export function ScreenerContainer() {
         </div>
       </div>
 
-      {/* Live React Profiler Telemetry HUD */}
+      {/* Live Reactive Async + React Profiler Telemetry HUD */}
       <section className="profiler-hud">
         <div>
-          <div className="profiler-hud-label">Mode</div>
+          <div className="profiler-hud-label">RTK Thunk State</div>
           <div className="profiler-hud-val" style={{ color: 'var(--success-text)', fontSize: 14 }}>
-            OPTIMIZED
+            {slice.status.toUpperCase()}
+          </div>
+        </div>
+        <div>
+          <div className="profiler-hud-label">Completed / Aborted</div>
+          <div className="profiler-hud-val" style={{ color: 'var(--accent-primary)', fontSize: 15 }}>
+            {slice.completedRequests} / {slice.cancelledRequests}
           </div>
         </div>
         <div>
           <div className="profiler-hud-label">Last Commit</div>
           <div className="profiler-hud-val" style={{ color: 'var(--success-text)' }}>
             {snap ? `${snap.lastActualMs.toFixed(1)} ms` : '—'}
-          </div>
-        </div>
-        <div>
-          <div className="profiler-hud-label">Max Commit</div>
-          <div className="profiler-hud-val" style={{ color: 'var(--accent-primary)' }}>
-            {snap ? `${snap.maxActualMs.toFixed(1)} ms` : '—'}
           </div>
         </div>
         <div>
@@ -249,22 +293,26 @@ export function ScreenerContainer() {
           </div>
         </div>
         <div>
-          <div className="profiler-hud-label">Summary Runs</div>
-          <div className="profiler-hud-val" style={{ color: 'var(--success-text)' }}>
-            {screenerPerfTracker.summaryComputations}
+          <div className="profiler-hud-label">URL Query</div>
+          <div className="profiler-hud-val mono" style={{ color: 'var(--text-primary)', fontSize: 11.5, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {location.search || '(default)'}
           </div>
         </div>
       </section>
 
-      {loadStatus === 'error' && loadError && (
+      {slice.status === 'failed' && slice.error && (
         <ErrorBanner
-          message={loadError}
-          onRetry={() => setReloadNonce((n) => n + 1)}
+          title="Reactive Screener API Error"
+          message={slice.error}
+          onRetry={() => {
+            dispatch(clearScreenerError());
+            setReloadNonce((n) => n + 1);
+          }}
         />
       )}
 
-      {loadStatus === 'loading' ? (
-        <Card title="Loading 2,500 financial instruments from FastAPI...">
+      {isInitialLoading ? (
+        <Card title="Loading 2,500 financial instruments via Redux Toolkit createAsyncThunk...">
           <div className="stack-sm">
             <Skeleton height={44} />
             <Skeleton height={44} />
@@ -284,14 +332,14 @@ export function ScreenerContainer() {
                     id="screener-search"
                     className="input"
                     type="search"
-                    placeholder="Search 2,500 tickers, names, or sectors (180ms debounced)..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Reactive search (?q=...) across 2,500 tickers, names, sectors..."
+                    value={searchInput}
+                    onChange={(e) => setSearchInput(e.target.value)}
                   />
                   <select
                     className="select"
                     value={sectorFilter}
-                    onChange={(e) => setSectorFilter(e.target.value)}
+                    onChange={(e) => updateUrlParams({ sector: e.target.value }, false)}
                   >
                     <option value="all">All Sectors (10)</option>
                     {SCREENER_SECTORS.map((s) => (
@@ -303,7 +351,7 @@ export function ScreenerContainer() {
                   <select
                     className="select"
                     value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value as SortKey)}
+                    onChange={(e) => updateUrlParams({ sort: e.target.value }, false)}
                   >
                     <option value="predictedRiskScore">Sort: Risk (Low → High)</option>
                     <option value="sharpeRatio">Sort: Sharpe (High → Low)</option>
@@ -318,17 +366,43 @@ export function ScreenerContainer() {
                       max={1}
                       step={0.05}
                       value={maxRisk}
-                      onChange={(e) => setMaxRisk(Number(e.target.value))}
+                      onChange={(e) =>
+                        updateUrlParams({ maxRisk: Number(e.target.value).toFixed(2) }, true)
+                      }
                     />
                   </label>
                   <Button size="sm" variant="secondary" onClick={handleResetFilters}>
                     Reset
                   </Button>
                 </div>
+
+                <div className="row-between" style={{ marginTop: 8, fontSize: 11.5 }}>
+                  <span className="muted">
+                    Click <strong>XAI</strong> on any row to open dynamic route{' '}
+                    <code className="mono">/screener/:instrumentId</code> with preserved filter state.
+                  </span>
+                  <div className="row-gap" style={{ gap: 6 }}>
+                    {['KSPI', 'NVDA', 'KZBOND'].map((t) => (
+                      <button
+                        key={t}
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        style={{ padding: '3px 8px', fontSize: 11 }}
+                        onClick={() =>
+                          navigate(`/screener/${t}`, {
+                            state: { fromSearch: location.search },
+                          })
+                        }
+                      >
+                        <ExternalLink size={11} /> /screener/{t}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </Card>
 
               <VirtualizedScreenerGrid
-                items={filteredAssets}
+                items={sortedAssets}
                 watchlist={watchlist}
                 selectedId={selectedAsset?.id ?? null}
                 onToggleWatchlist={handleToggleWatchlist}
@@ -343,7 +417,7 @@ export function ScreenerContainer() {
                 </div>
               }
             >
-              <LazyScreenerChartsView instruments={filteredAssets} summary={summary} />
+              <LazyScreenerChartsView instruments={sortedAssets} summary={summary} />
             </Suspense>
           )}
         </Profiler>

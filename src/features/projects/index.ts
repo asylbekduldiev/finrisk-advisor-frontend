@@ -1,4 +1,5 @@
 export { ProjectsContainer } from './components/ProjectsContainer';
+export { ProjectDetailContainer } from './components/ProjectDetailContainer';
 export {
   projectsReducer,
   fetchProjectsWorkspace,

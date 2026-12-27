@@ -50,11 +50,17 @@ export type { ThemeMode, DensityMode } from './context/ThemeContext';
 
 export { NetworkProvider, useNetworkMode } from './context/NetworkContext';
 
-export { RISK_CEILINGS } from './types/common';
+export {
+  RISK_CEILINGS,
+  ROLE_LABELS,
+  RBAC_PERMISSION_MATRIX,
+} from './types/common';
 export type {
   AsyncStatus,
   NetworkMode,
   DataOrigin,
   RiskTolerance,
+  UserRole,
+  RolePermissionSpec,
   ApiError,
 } from './types/common';

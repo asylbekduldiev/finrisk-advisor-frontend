@@ -14,7 +14,7 @@ import {
   type AsyncStatus,
   type DataOrigin,
 } from '@shared';
-import { authApi } from '../api/authApi';
+import { authApi, DEMO_INVESTORS } from '../api/authApi';
 import type {
   InvestorProfile,
   LoginPayload,
@@ -40,10 +40,19 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   // Start unauthenticated on first visit so users experience the real Auth Gate.
-  const [user, setUser] = useLocalStorage<InvestorProfile | null>(
+  const [rawUser, setUser] = useLocalStorage<InvestorProfile | null>(
     'finrisk.auth.session_v2',
     null,
   );
+  const user: InvestorProfile | null = useMemo(() => {
+    if (!rawUser) return null;
+    if (rawUser.role === 'admin' || rawUser.role === 'manager' || rawUser.role === 'user') {
+      return rawUser;
+    }
+    const inferred =
+      DEMO_INVESTORS[rawUser.email.trim().toLowerCase()]?.role ?? 'user';
+    return { ...rawUser, role: inferred };
+  }, [rawUser]);
   const [hydrating, setHydrating] = useState<boolean>(() => Boolean(getAuthToken()));
   const [origin, setOrigin] = useState<DataOrigin>('live');
   const [status, setStatus] = useState<AsyncStatus>('idle');

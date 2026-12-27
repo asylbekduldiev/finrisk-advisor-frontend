@@ -3,6 +3,7 @@ import {
   httpRequest,
   isSimulatedOrAbortError,
   setAuthToken,
+  type UserRole,
 } from '@shared';
 import type {
   AuthSessionResult,
@@ -16,6 +17,7 @@ interface ApiUserResponse {
   id: string;
   email: string;
   full_name: string;
+  role?: UserRole;
   risk_tolerance: 'conservative' | 'moderate' | 'aggressive';
   investment_budget: number;
   preferred_sectors: string[];
@@ -33,6 +35,7 @@ export const DEMO_INVESTORS: Record<string, InvestorProfile> = {
     id: 'demo-usr-assylbek',
     email: 'duldiyev.assylbek@astanait.edu.kz',
     fullName: 'Duldiyev Assylbek',
+    role: 'admin',
     riskTolerance: 'moderate',
     investmentBudget: 50000,
     preferredSectors: ['FinTech', 'Technology', 'Energy'],
@@ -42,6 +45,7 @@ export const DEMO_INVESTORS: Record<string, InvestorProfile> = {
     id: 'demo-usr-ali',
     email: 'ali.sadyk@finrisk.kz',
     fullName: 'Ali Sadykov',
+    role: 'manager',
     riskTolerance: 'conservative',
     investmentBudget: 30000,
     preferredSectors: ['Sovereign Debt', 'Banking', 'Precious Metals'],
@@ -51,6 +55,7 @@ export const DEMO_INVESTORS: Record<string, InvestorProfile> = {
     id: 'demo-usr-timur',
     email: 'timur.bagdat@gmail.com',
     fullName: 'Timur Bagdat',
+    role: 'user',
     riskTolerance: 'aggressive',
     investmentBudget: 75000,
     preferredSectors: ['Technology', 'Digital Assets', 'FinTech'],
@@ -58,11 +63,20 @@ export const DEMO_INVESTORS: Record<string, InvestorProfile> = {
   },
 };
 
+function inferRole(email: string, apiRole?: UserRole): UserRole {
+  if (apiRole === 'admin' || apiRole === 'manager' || apiRole === 'user') {
+    return apiRole;
+  }
+  const key = email.trim().toLowerCase();
+  return DEMO_INVESTORS[key]?.role ?? 'user';
+}
+
 function mapUser(api: ApiUserResponse): InvestorProfile {
   return {
     id: api.id,
     email: api.email,
     fullName: api.full_name,
+    role: inferRole(api.email, api.role),
     riskTolerance: api.risk_tolerance,
     investmentBudget: api.investment_budget,
     preferredSectors: api.preferred_sectors ?? [],
@@ -142,6 +156,7 @@ export const authApi = {
         id: `demo-usr-${Date.now().toString(36)}`,
         email: payload.email.trim().toLowerCase(),
         fullName: payload.fullName.trim(),
+        role: 'user',
         riskTolerance: payload.riskTolerance,
         investmentBudget: payload.investmentBudget,
         preferredSectors: payload.preferredSectors,

@@ -14,32 +14,42 @@ import {
   Button,
   ErrorBanner,
   RISK_CEILINGS,
+  ROLE_LABELS,
   type AsyncStatus,
   type RiskTolerance,
+  type UserRole,
 } from '@shared';
 import type { LoginPayload, RegisterPayload } from '../model/types';
 
 const DEMO_PERSONAS: {
   name: string;
   email: string;
+  role: UserRole;
+  scope: string;
   tolerance: RiskTolerance;
   budget: string;
 }[] = [
   {
     name: 'Duldiyev Assylbek',
     email: 'duldiyev.assylbek@astanait.edu.kz',
+    role: 'admin',
+    scope: 'Full Access + /admin RBAC Console',
     tolerance: 'moderate',
     budget: '$50,000',
   },
   {
     name: 'Ali Sadykov',
     email: 'ali.sadyk@finrisk.kz',
+    role: 'manager',
+    scope: 'Projects & DataViz (Blocked: /admin)',
     tolerance: 'conservative',
     budget: '$30,000',
   },
   {
     name: 'Timur Bagdat',
     email: 'timur.bagdat@gmail.com',
+    role: 'user',
+    scope: 'Investor View (Blocked: /projects, /admin)',
     tolerance: 'aggressive',
     budget: '$75,000',
   },
@@ -435,11 +445,24 @@ export function AuthGateView({
                   }}
                 >
                   <div>
-                    <div style={{ fontSize: 12.5, fontWeight: 600 }}>
-                      {persona.name}
+                    <div className="row-gap" style={{ gap: 6 }}>
+                      <span style={{ fontSize: 12.5, fontWeight: 600 }}>
+                        {persona.name}
+                      </span>
+                      <Badge
+                        tone={
+                          persona.role === 'admin'
+                            ? 'danger'
+                            : persona.role === 'manager'
+                              ? 'warning'
+                              : 'info'
+                        }
+                      >
+                        {ROLE_LABELS[persona.role]}
+                      </Badge>
                     </div>
                     <div className="muted" style={{ fontSize: 11 }}>
-                      {persona.email}
+                      {persona.email} · {persona.scope}
                     </div>
                   </div>
                   <div className="row-gap">

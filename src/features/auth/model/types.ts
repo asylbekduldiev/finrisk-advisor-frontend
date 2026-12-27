@@ -1,9 +1,10 @@
-import type { DataOrigin, RiskTolerance } from '@shared';
+import type { DataOrigin, RiskTolerance, UserRole } from '@shared';
 
 export interface InvestorProfile {
   id: string;
   email: string;
   fullName: string;
+  role: UserRole;
   riskTolerance: RiskTolerance;
   investmentBudget: number;
   preferredSectors: string[];
